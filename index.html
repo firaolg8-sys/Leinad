@@ -1,4 +1,20 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+.offv{position:relative;padding:0;min-width:46px}
+.cbv{position:absolute;inset:3px 2px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;border:1.5px solid #ffb454;border-radius:12px;background:rgba(255,180,84,.16);color:#ffd9a0;font-size:12px;font-weight:700;letter-spacing:.04em;overflow:hidden;padding:4px 2px;text-align:center}
+.offh{display:block;margin:3px auto 0;width:22px;height:22px;line-height:22px}
+.offb{width:18px;height:18px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#ffd27a;font-size:11px;line-height:18px;padding:0;cursor:pointer}
+.cb.cbo{width:46px;min-height:36px;height:auto;padding:2px;border-color:#ffb454;background:rgba(255,180,84,.16);color:#ffd9a0;font-size:9px;line-height:1.1;font-weight:700;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+#offPop{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#offPop[hidden]{display:none}
+.op-card{width:100%;max-width:340px;background:#1a1420;border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:20px;color:#f4ecf5;display:flex;flex-direction:column;gap:10px}
+.op-card p{margin:0;opacity:.7;font-size:14px}
+.op-chips{display:flex;flex-wrap:wrap;gap:6px}
+.op-chips button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;border-radius:999px;padding:6px 12px;font-size:13px}
+.op-card input{width:100%;box-sizing:border-box}
+.op-act{display:flex;gap:8px;justify-content:flex-end}
+.op-act button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:9px 16px;font-size:14px}
+.op-act .go{background:linear-gradient(135deg,#6fd3ff,#4a8cff);color:#04101f;border:0;font-weight:700}
+</style></head><body>
 <!doctype html><html><head><meta charset=utf8><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap" rel="stylesheet"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.day{position:relative}
 .doff-sw{position:absolute;top:2px;right:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px;font:600 12px Manrope,sans-serif;color:var(--dim);cursor:pointer;z-index:2}
 .doff-sw i{width:38px;height:22px;border-radius:12px;background:rgba(120,110,95,.35);position:relative;transition:.2s}
@@ -2203,12 +2219,14 @@ function month() {
         r1 += `<th colspan="${cnt(w)}" class="wk w${w % 2}">${sd0 ? (w ? 'Week ' + w : 'Before start') : 'Week ' + (w + 1)} · ${DN[wd(parse(days[fi]))]}–${DN[wd(parse(days[li]))]}</th>`;
     }
     r1 += '<th rowspan="3">Streak</th><th rowspan="3">Goal</th><th rowspan="3">Actual</th><th rowspan="3">%</th></tr>';
-    days.forEach((ds, i) => { const dt = parse(ds), c = 'w' + wk(i) % 2; r2 += `<th class="${c}"${ds === TODAY ? ' id="todayCol"' : ''}>${pad(dt.getDate())}</th>`; r3 += `<th class="${c}">${DN[wd(dt)]}</th>`; });
+    days.forEach((ds, i) => { const dt = parse(ds), c = 'w' + wk(i) % 2; r2 += `<th class="${c}"${ds === TODAY ? ' id="todayCol"' : ''}>${pad(dt.getDate())}${ds === TODAY ? `<button class="offb offh" data-offday="${ds}" aria-label="Day off reason for today">${(S.offDay || {})[ds] ? '✎' : '⊘'}</button>` : ''}</th>`; r3 += `<th class="${c}">${DN[wd(dt)]}</th>`; });
     r2 += '</tr>';
     r3 += '</tr>';
-    const body = S.habits.map(h => {
+    const body = S.habits.map((h, hi) => {
         let n = 0, tds = days.map((ds, i) => { const on = (S.checks[ds] || []).includes(h.id); if (on)
-            n++; return `<td class="w${wk(i) % 2}"><button class="cb" data-c="${h.id}|${ds}" aria-pressed="${on}" aria-label="${esc(h.name)} ${ds}">${on ? '✓' : ''}</button></td>`; }).join('');
+            n++; if (ds === TODAY && !on) { const rs = (S.offDay || {})[ds]; if (rs) { const un = x => !(S.checks[ds] || []).includes(x.id); if (hi > 0 && un(S.habits[hi - 1])) return ''; let len = 1; while (hi + len < S.habits.length && un(S.habits[hi + len])) len++; return `<td class="w${wk(i) % 2} offv" rowspan="${len}"><button class="cbv" data-offday="${ds}" aria-label="Day off, tap to edit">Day off due to ${esc(rs)}</button></td>`; }
+            return `<td class="w${wk(i) % 2}"><button class="cb" data-c="${h.id}|${ds}" aria-pressed="false" aria-label="${esc(h.name)} ${ds}"></button></td>`; }
+            return `<td class="w${wk(i) % 2}"><button class="cb" data-c="${h.id}|${ds}" aria-pressed="${on}" aria-label="${esc(h.name)} ${ds}">${on ? '✓' : ''}</button></td>`; }).join('');
         return `<tr><th class="nm">${esc(h.name)} <button class="x" data-dh="${h.id}" aria-label="Delete habit ${esc(h.name)}">✕</button></th>${tds}<td><span class="pill">${streak(h.id)}</span></td><td>${nd}</td><td>${n}</td><td>${pt(n / nd)}</td></tr>`;
     }).join('');
     const st = days.map(ds => ({ f: (ds > TODAY && !(S.checks[ds] || []).length) || (sd0 && ds < sd0), ...stat(ds) }));
@@ -4375,7 +4393,7 @@ function trPost(kind, acctId, amt, cur, date, note) {
     if (!ac || !(amt > 0)) return '';
     if (kind === 'exp') {
         const need = wconv(amt, cur, ac.cur), ab = acctBal(ac), have = ab.bal;
-        if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ' available, so ' + wc(amt, cur) + ' was not taken from it.'); return null; }
+        if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ' of available money, so ' + wc(amt, cur) + ' was not taken from it.'); return null; }
     }
     const r = { id: uid(), date: isDateKey(date) ? date : TODAY, acct: ac.id, cur, amt: Math.min(amt, 1e12), note: cut(note || '', 100), tr: 1 };
     if (kind === 'inc') r.src = 'Trading';
@@ -4871,6 +4889,10 @@ document.addEventListener('click', ev => {
     }
     else if (D.at)
         atype = D.at;
+    else if (D.offday) {
+        offPop(D.offday);
+        return;
+    }
     else if (D.c) {
         const [h, ds] = D.c.split('|'), a = new Set(S.checks[ds] || []);
         a.has(h) ? a.delete(h) : a.add(h);
@@ -6698,7 +6720,7 @@ function walPost(kind, key, amt, label, date, note) {
     const W = wal(), ac = walAcct(key);
     if (kind === 'exp') {
         const need = wconv(amt, 'ETB', ac.cur), ab = acctBal(ac), have = ab.bal;
-        if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ' available, so ' + wc(amt, 'ETB') + ' was not added.'); return null; }
+        if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ' of available money, so ' + wc(amt, 'ETB') + ' was not added.'); return null; }
     }
     const r = { id: uid(), date: isDateKey(date) ? date : TODAY, acct: ac.id, cur: 'ETB', amt: Math.min(amt, 1e12), note: cut([label, note].filter(Boolean).join(' · '), 100), biz: 1 };
     if (kind === 'inc') r.src = 'Business';
@@ -7069,8 +7091,8 @@ document.addEventListener('click', e => {
         if (!(amt > 0) || !Number.isFinite(amt)) return bad('wM');
         const ac = W.accts.find(x => x.id === acct), cur = CURS.includes(val('wC')) ? val('wC') : ac.cur;
         if (kind === 'exp') {
-            const need = wconv(amt, cur, ac.cur), ab = acctBal(ac), have = ab.bal; /* borrowed debt counts as your money and can be spent */
-            if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ' available' + ', so ' + wc(amt, cur) + ' was not added.'); return; }
+            const need = wconv(amt, cur, ac.cur), ab = acctBal(ac), have = ab.bal; /* borrowed debt counts as your money */
+            if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ' of available money' + ', so ' + wc(amt, cur) + ' was not added.'); return; }
         }
         const rb = kind === 'exp' || val('wS') === 'Business' ? val('wRb') : '', rc = rb ? val('wRc') : '', rs = [rb, rc].filter(Boolean).join(' · ');
         const r = { id: uid(), date: isDateKey(d) ? d : TODAY, acct, cur, amt: Math.min(amt, 1e12), note: cut([rs, val('wN').trim()].filter(Boolean).join(' · '), 100) };
@@ -7083,7 +7105,7 @@ document.addEventListener('click', e => {
         const o = W.accts.find(x => x.id === val('wSvA')); if (!o || o.id === sv.id) return bad('wSvA');
         const m = parseFloat(val('wSvM')); if (!(m > 0) || !Number.isFinite(m)) return bad('wSvM');
         const out = val('wSvK') === 'out', f = out ? sv : o, t2 = out ? o : sv, amt = Math.min(m, 1e12), ab = acctBal(f), have = ab.bal, d = val('wD');
-        if (amt > have + 1e-9) { brokePop(f.name + ' has ' + wc(Math.max(0, have), f.cur) + ' available' + ', so ' + wc(amt, f.cur) + ' was not moved.'); return; }
+        if (amt > have + 1e-9) { brokePop(f.name + ' has ' + wc(Math.max(0, have), f.cur) + ' of available money' + ', so ' + wc(amt, f.cur) + ' was not moved.'); return; }
         W.tr.push({ id: uid(), date: isDateKey(d) ? d : TODAY, from: f.id, to: t2.id, cur: f.cur, amt, gcur: t2.cur, got: Math.round(wconv(amt, f.cur, t2.cur) * 10000) / 10000, note: cut(val('wSvN').trim(), 80) }); done();
     }
     else if (A === 'wdebt') {
@@ -7134,7 +7156,7 @@ function b2bHint() {
     const W = wal(), f = W.accts.find(x => x.id === o.querySelector('#b2bF').value), t = W.accts.find(x => x.id === o.querySelector('#b2bTo').value), m = parseFloat(o.querySelector('#b2bM').value), h = o.querySelector('#b2bH');
     if (!f || !t) { h.textContent = ''; return; }
     const ab = acctBal(f), have = Math.max(0, ab.bal);
-    let msg = f.name + ' has ' + wc(have, f.cur) + ' available.';
+    let msg = f.name + ' has ' + wc(have, f.cur) + ' of available money.';
     if (f.id === t.id) msg = 'Pick two different banks.';
     else if (m > 0) msg += ' ' + t.name + ' gets ' + wc(wconv(m, f.cur, t.cur), t.cur) + '.';
     h.textContent = msg;
@@ -7145,11 +7167,33 @@ function b2bGo() {
     if (!f || !t || f.id === t.id) { b2bHint(); alertX('Pick two different banks.'); return; }
     if (!(m > 0) || !Number.isFinite(m)) { g('#b2bM').focus(); return; }
     const amt = Math.min(m, 1e12), ab = acctBal(f), have = ab.bal;
-    if (amt > have + 1e-9) { brokePop(f.name + ' has ' + wc(Math.max(0, have), f.cur) + ' available' + ', so ' + wc(amt, f.cur) + ' was not moved.'); return; }
+    if (amt > have + 1e-9) { brokePop(f.name + ' has ' + wc(Math.max(0, have), f.cur) + ' of available money' + ', so ' + wc(amt, f.cur) + ' was not moved.'); return; }
     const got = Math.round(wconv(amt, f.cur, t.cur) * 10000) / 10000;
     W.tr.push({ id: uid(), date: isDateKey(d) ? d : TODAY, from: f.id, to: t.id, cur: f.cur, amt, gcur: t.cur, got, note: cut(g('#b2bN').value.trim(), 80) });
     save(); o.hidden = true; render();
     alertX('Moved ' + wc(amt, f.cur) + ' from ' + f.name + ' to ' + t.name + '.');
+}
+
+/* Day off: write why a habit was skipped today. The reason shows inside that habit's box in the Month grid. */
+function offPop(ds) {
+    let o = document.getElementById('offPop');
+    if (!o) { o = document.createElement('div'); o.id = 'offPop'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); document.body.appendChild(o); }
+    const cur = (S.offDay || {})[ds] || '', chips = ['sickness', 'tiredness', 'being busy', 'travel', 'rest', 'no power'];
+    o.innerHTML = '<div class="op-card"><b>⊘ Day off today</b><p>Day off due to… (written once, down the whole column)</p><div class="op-chips">' + chips.map(c => '<button type="button" data-opc="' + c + '">' + c + '</button>').join('') + '</div><input id="opT" maxlength="40" placeholder="Write the reason" aria-label="Reason" value="' + esc(cur) + '"><div class="op-act"><button type="button" data-op="x">Cancel</button>' + (cur ? '<button type="button" data-op="clr">Clear</button>' : '') + '<button type="button" class="go" data-op="ok">Save</button></div></div>';
+    o.hidden = false;
+    const inp = o.querySelector('#opT');
+    const done = () => { o.hidden = true; save(); render(); };
+    o.onclick = e => {
+        const b = e.target.closest('button');
+        if (e.target === o || (b && b.dataset.op === 'x')) { o.hidden = true; return; }
+        if (!b) return;
+        if (b.dataset.opc) { inp.value = b.dataset.opc; inp.focus(); return; }
+        S.offDay = S.offDay || {};
+        if (b.dataset.op === 'clr') { delete S.offDay[ds]; return done(); }
+        if (b.dataset.op === 'ok') { const v = inp.value.trim().slice(0, 40); if (!v) { inp.focus(); return; } S.offDay[ds] = v; return done(); }
+    };
+    inp.onkeydown = e => { if (e.key === 'Enter') o.querySelector('[data-op=ok]').click(); };
+    setTimeout(() => inp.focus(), 50);
 }
 function brokePop(msg, title, emo) {
     let o = document.getElementById('brokePop');
