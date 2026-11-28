@@ -1,6 +1,9 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+.offrow{margin:0 0 10px}
+.offrow button{width:100%;text-align:left;border:1.5px dashed var(--em);background:transparent;color:var(--ink);border-radius:12px;padding:9px 12px;font-weight:700;font-size:13.5px}
+.offrow button.on{border-style:solid;background:color-mix(in srgb,var(--em) 20%,transparent)}
 .offv{position:relative;padding:0;min-width:46px}
-.cbv{position:absolute;inset:3px 2px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;border:1.5px solid #ffb454;border-radius:12px;background:rgba(255,180,84,.16);color:#ffd9a0;font-size:12px;font-weight:700;letter-spacing:.04em;overflow:hidden;padding:4px 2px;text-align:center}
+.cbv{position:absolute;inset:3px 2px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;border:1.5px solid var(--em);border-radius:12px;background:rgba(255,180,84,.16);background:color-mix(in srgb,var(--em) 20%,transparent);color:var(--ink);font-size:12px;font-weight:700;letter-spacing:.04em;overflow:hidden;padding:4px 2px;text-align:center}
 .offh{display:block;margin:3px auto 0;width:22px;height:22px;line-height:22px}
 .offb{width:18px;height:18px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#ffd27a;font-size:11px;line-height:18px;padding:0;cursor:pointer}
 .cb.cbo{width:46px;min-height:36px;height:auto;padding:2px;border-color:#ffb454;background:rgba(255,180,84,.16);color:#ffd9a0;font-size:9px;line-height:1.1;font-weight:700;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
@@ -2184,7 +2187,7 @@ function strip() {
 
 function actual(d) {
     const ds = iso(d), list = S.actual[ds] || [], ts = S.sched[wd(d)] || [], ck = new Set(S.tc[ds] || []), miss = ts.filter(t => !ck.has(t.id));
-    return `<section class="glass"><h2><i class="ic ic-note" aria-hidden="true"></i> ${ds === TODAY ? 'Actual activity today' : 'Actual activity · ' + DF[wd(d)]}</h2>${list.length ? list.map(a => `<div class="tr"><div class="ti"><i></i><span>${a.time ? `<b>${esc(a.time)}</b> ` : ''}${esc(a.t)}</span></div><button class="x" data-da2="${a.id}" aria-label="Remove">✕</button></div>`).join('') : '<div class="empty">Nothing logged yet. Write what you really did, even if it wasn’t in the plan.</div>'}<div class="row2" style="margin-top:10px"><input id="aTime" placeholder="Time (optional)" maxlength="20" aria-label="Time" style="flex:0 0 130px"><input id="aText" placeholder="What I actually did" maxlength="80" aria-label="Activity" style="flex:1;min-width:140px"><button class="go" data-aa="1">Add</button></div>${miss.length && ds <= TODAY ? `<div style="color:var(--dim);font-size:12.5px;margin-top:12px">Planned but not ticked: ${miss.map(t => esc(t.t)).join(' · ')}</div>` : ''}</section>`;
+    return `<section class="glass"><h2><i class="ic ic-note" aria-hidden="true"></i> ${ds === TODAY ? 'Actual activity today' : 'Actual activity · ' + DF[wd(d)]}</h2>${ds <= TODAY ? offRow(ds) : ''}${list.length ? list.map(a => `<div class="tr"><div class="ti"><i></i><span>${a.time ? `<b>${esc(a.time)}</b> ` : ''}${esc(a.t)}</span></div><button class="x" data-da2="${a.id}" aria-label="Remove">✕</button></div>`).join('') : '<div class="empty">Nothing logged yet. Write what you really did, even if it wasn’t in the plan.</div>'}<div class="row2" style="margin-top:10px"><input id="aTime" placeholder="Time (optional)" maxlength="20" aria-label="Time" style="flex:0 0 130px"><input id="aText" placeholder="What I actually did" maxlength="80" aria-label="Activity" style="flex:1;min-width:140px"><button class="go" data-aa="1">Add</button></div>${miss.length && ds <= TODAY ? `<div style="color:var(--dim);font-size:12.5px;margin-top:12px">Planned but not ticked: ${miss.map(t => esc(t.t)).join(' · ')}</div>` : ''}</section>`;
 }
 
 function addActual() { const v = $('#aText').value.trim(); if (!v)
@@ -2219,12 +2222,12 @@ function month() {
         r1 += `<th colspan="${cnt(w)}" class="wk w${w % 2}">${sd0 ? (w ? 'Week ' + w : 'Before start') : 'Week ' + (w + 1)} · ${DN[wd(parse(days[fi]))]}–${DN[wd(parse(days[li]))]}</th>`;
     }
     r1 += '<th rowspan="3">Streak</th><th rowspan="3">Goal</th><th rowspan="3">Actual</th><th rowspan="3">%</th></tr>';
-    days.forEach((ds, i) => { const dt = parse(ds), c = 'w' + wk(i) % 2; r2 += `<th class="${c}"${ds === TODAY ? ' id="todayCol"' : ''}>${pad(dt.getDate())}${ds === TODAY ? `<button class="offb offh" data-offday="${ds}" aria-label="Day off reason for today">${(S.offDay || {})[ds] ? '✎' : '⊘'}</button>` : ''}</th>`; r3 += `<th class="${c}">${DN[wd(dt)]}</th>`; });
+    days.forEach((ds, i) => { const dt = parse(ds), c = 'w' + wk(i) % 2; r2 += `<th class="${c}"${ds === TODAY ? ' id="todayCol"' : ''}>${pad(dt.getDate())}${ds <= TODAY ? `<button class="offb offh" data-offday="${ds}" aria-label="Day off reason for today">${ofr(ds) ? '✎' : '⊘'}</button>` : ''}</th>`; r3 += `<th class="${c}">${DN[wd(dt)]}</th>`; });
     r2 += '</tr>';
     r3 += '</tr>';
     const body = S.habits.map((h, hi) => {
         let n = 0, tds = days.map((ds, i) => { const on = (S.checks[ds] || []).includes(h.id); if (on)
-            n++; if (ds === TODAY && !on) { const rs = (S.offDay || {})[ds]; if (rs) { const un = x => !(S.checks[ds] || []).includes(x.id); if (hi > 0 && un(S.habits[hi - 1])) return ''; let len = 1; while (hi + len < S.habits.length && un(S.habits[hi + len])) len++; return `<td class="w${wk(i) % 2} offv" rowspan="${len}"><button class="cbv" data-offday="${ds}" aria-label="Day off, tap to edit">Day off due to ${esc(rs)}</button></td>`; }
+            n++; if (!on) { const rs = ofr(ds); if (rs) { const un = x => !(S.checks[ds] || []).includes(x.id); if (hi > 0 && un(S.habits[hi - 1])) return ''; let len = 1; while (hi + len < S.habits.length && un(S.habits[hi + len])) len++; return `<td class="w${wk(i) % 2} offv" rowspan="${len}"><button class="cbv" data-offday="${ds}" aria-label="Day off, tap to edit">Day off due to ${esc(rs)}</button></td>`; }
             return `<td class="w${wk(i) % 2}"><button class="cb" data-c="${h.id}|${ds}" aria-pressed="false" aria-label="${esc(h.name)} ${ds}"></button></td>`; }
             return `<td class="w${wk(i) % 2}"><button class="cb" data-c="${h.id}|${ds}" aria-pressed="${on}" aria-label="${esc(h.name)} ${ds}">${on ? '✓' : ''}</button></td>`; }).join('');
         return `<tr><th class="nm">${esc(h.name)} <button class="x" data-dh="${h.id}" aria-label="Delete habit ${esc(h.name)}">✕</button></th>${tds}<td><span class="pill">${streak(h.id)}</span></td><td>${nd}</td><td>${n}</td><td>${pt(n / nd)}</td></tr>`;
@@ -7175,11 +7178,13 @@ function b2bGo() {
 }
 
 /* Day off: write why a habit was skipped today. The reason shows inside that habit's box in the Month grid. */
+function ofr(ds) { const o = offFor(ds); return o ? o.reason : (S.offDay || {})[ds]; }
+function offRow(ds) { const r = ofr(ds); return `<div class="offrow"><button data-offday="${ds}" class="${r ? 'on' : ''}">${r ? '⊘ Day off due to ' + esc(r) + ' · ✎' : '⊘ Day off? Write the reason'}</button></div>`; }
 function offPop(ds) {
     let o = document.getElementById('offPop');
     if (!o) { o = document.createElement('div'); o.id = 'offPop'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); document.body.appendChild(o); }
-    const cur = (S.offDay || {})[ds] || '', chips = ['sickness', 'tiredness', 'being busy', 'travel', 'rest', 'no power'];
-    o.innerHTML = '<div class="op-card"><b>⊘ Day off today</b><p>Day off due to… (written once, down the whole column)</p><div class="op-chips">' + chips.map(c => '<button type="button" data-opc="' + c + '">' + c + '</button>').join('') + '</div><input id="opT" maxlength="40" placeholder="Write the reason" aria-label="Reason" value="' + esc(cur) + '"><div class="op-act"><button type="button" data-op="x">Cancel</button>' + (cur ? '<button type="button" data-op="clr">Clear</button>' : '') + '<button type="button" class="go" data-op="ok">Save</button></div></div>';
+    const ex = offFor(ds), cur = ex ? ex.reason : (S.offDay || {})[ds] || '', chips = ['sickness', 'tiredness', 'being busy', 'travel', 'rest', 'no power'];
+    o.innerHTML = '<div class="op-card"><b>⊘ Day off · ' + (ds === TODAY ? 'today' : ds) + '</b><p>Day off due to… (written once, down the whole column)</p><div class="op-chips">' + chips.map(c => '<button type="button" data-opc="' + c + '">' + c + '</button>').join('') + '</div><input id="opT" maxlength="40" placeholder="Write the reason" aria-label="Reason" value="' + esc(cur) + '"><div class="op-act"><button type="button" data-op="x">Cancel</button>' + (cur && !ex ? '<button type="button" data-op="clr">Clear</button>' : '') + '<button type="button" class="go" data-op="ok">Save</button></div></div>';
     o.hidden = false;
     const inp = o.querySelector('#opT');
     const done = () => { o.hidden = true; save(); render(); };
@@ -7190,7 +7195,7 @@ function offPop(ds) {
         if (b.dataset.opc) { inp.value = b.dataset.opc; inp.focus(); return; }
         S.offDay = S.offDay || {};
         if (b.dataset.op === 'clr') { delete S.offDay[ds]; return done(); }
-        if (b.dataset.op === 'ok') { const v = inp.value.trim().slice(0, 40); if (!v) { inp.focus(); return; } S.offDay[ds] = v; return done(); }
+        if (b.dataset.op === 'ok') { const v = inp.value.trim().slice(0, 40); if (!v) { inp.focus(); return; } if (ex) S.off[ex.start].reason = v; else S.offDay[ds] = v; return done(); }
     };
     inp.onkeydown = e => { if (e.key === 'Enter') o.querySelector('[data-op=ok]').click(); };
     setTimeout(() => inp.focus(), 50);
