@@ -5707,6 +5707,7 @@ function wal() {
     W.rates.ETB = 1;
     if (typeof W.ratesAt !== 'string') W.ratesAt = '2026-10-25';
     W.accts.forEach(a => { if (!CURS.includes(a.cur)) a.cur = 'ETB'; });
+    if (typeof W.savAcct !== 'string' || !W.accts.some(a => a.id === W.savAcct)) W.savAcct = '';
     if (!S.walSeed1) { S.walSeed1 = 1; try { seedWallet(W); } catch (e) { } }
     if (!S.walSeed2) { S.walSeed2 = 1; try { seedWallet2(W); } catch (e) { } }
     if (!S.walSeed3) { S.walSeed3 = 1; try { seedWallet3(W); } catch (e) { } }
@@ -6598,13 +6599,21 @@ function acctBal(a) {
     const W = wal(), c = a.cur || 'ETB', cv = x => wconv(NF(x.amt), x.cur || c, c);
     const inc = sumBy(W.inc.filter(x => x.acct === a.id), cv), exp = sumBy(W.exp.filter(x => x.acct === a.id), cv);
     /* Debt: money borrowed and received into this account. It counts as money you have until it is marked paid back. */
-    const dAll = W.debt.filter(x => x.acct === a.id), dIn = sumBy(dAll, cv), dBack = sumBy(dAll.filter(x => x.paid), cv);
+    const dAll = W.debt.filter(x => x.acct === a.id), dIn = sumBy(dAll, cv), dBack = sumBy(dAll.filter(x => x.paid), x => wconv(debtCalc(x).total, x.cur || c, c)), dOpen = sumBy(dAll.filter(x => !x.paid), cv), dOwe = sumBy(dAll.filter(x => !x.paid), x => wconv(debtCalc(x).total, x.cur || c, c));
     /* Bank to bank transfers: money moved out of this account or into it. */
     const tOut = sumBy(W.tr.filter(x => x.from === a.id), x => wconv(NF(x.amt), x.cur || c, c)), tIn = sumBy(W.tr.filter(x => x.to === a.id), x => wconv(NF(x.got), x.gcur || c, c));
-    return { init: +a.init || 0, inc, exp, debt: dIn - dBack, tr: tIn - tOut, bal: (+a.init || 0) + inc - exp + dIn - dBack + tIn - tOut, cur: c };
+    return { init: +a.init || 0, inc, exp, debt: dOpen, owe: dOwe, tr: tIn - tOut, bal: (+a.init || 0) + inc - exp + dIn - dBack + tIn - tOut, cur: c };
 }
 const wn = n => (Math.round(n * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 });
 const wc = (n, c) => wn(n) + ' ' + c;
+/* Debt charges: facilitation fee is one-time (% of the amount). Daily fee runs every day from the debt date until paid back (or today).
+   Penalty runs every day after the due date until paid back (or today). All percentages are of the original amount. */
+function dayGap(a, b) { const x = Date.parse(a + 'T00:00:00Z'), y = Date.parse(b + 'T00:00:00Z'); return Number.isFinite(x) && Number.isFinite(y) ? Math.max(0, Math.round((y - x) / 864e5)) : 0; }
+function debtCalc(r) {
+    const p = NF(r.amt), end = r.paid ? (r.paidOn || r.date) : (isDateKey(WDATE) ? WDATE : TODAY), days = dayGap(r.date, end), late = r.due ? dayGap(r.due, end) : 0;
+    const fac = p * NF(r.fac) / 100, day = p * NF(r.dly) / 100 * days, pen = p * NF(r.pen) / 100 * late;
+    return { p, days, late, fac, day, pen, total: p + fac + day + pen };
+}
 const wDisp = () => wal().disp;
 /* A balance never shows as a negative number: when expenses are more than the money, it says "You have less". */
 const wBal = (v, c) => v < 0 ? `<span class="wless">You have less</span><small>short by ${wc(-v, c)}</small>` : wc(v, c);
@@ -6642,10 +6651,10 @@ function wEntryTable(W, kind, nm) {
 }
 function wDebtTable(W, nm) {
     const d = W.disp, cu = id => (W.accts.find(z => z.id === id) || {}).cur || 'ETB';
-    const rows = W.debt.slice().sort((a, b) => (a.paid ? 1 : 0) - (b.paid ? 1 : 0) || String(b.date).localeCompare(String(a.date))).map(r => `<tr><td class="l"><b>${esc(r.from)}</b><small>${esc(r.date)} · ${esc(r.how)} · ${nm(r.acct)}${r.note ? ' · ' + esc(r.note) : ''}</small></td><td class="${r.paid ? '' : 'dbt'}">${wc(NF(r.amt), r.cur || cu(r.acct))}</td><td class="c" style="white-space:nowrap"><button class="${r.paid ? 'ib' : 'go'}" data-x="wdpay|${esc(r.id)}" aria-label="${r.paid ? 'Mark as not paid back' : 'Mark as paid back'}">${r.paid ? 'Paid ✓' : 'Pay back'}</button><button class="x" data-x="wrd|debt|${esc(r.id)}" aria-label="Remove debt">${XCONF === 'wrd|debt|' + r.id ? 'Sure?' : '✕'}</button></td></tr>`).join('');
-    if (!rows) return dd('w-list-debt', 'Debt', '<div class="empty">No debt recorded.</div>');
-    const owe = sumBy(W.debt.filter(r => !r.paid), r => wconv(NF(r.amt), r.cur || cu(r.acct), d));
-    return dd('w-list-debt', 'Debt', wTable('<th class="l">From</th><th>Amount</th><th></th>', rows, `<td class="l">You still owe</td><td class="dbt">${wc(owe, d)}</td><td></td>`));
+    const rows = W.debt.slice().sort((a, b) => (a.paid ? 1 : 0) - (b.paid ? 1 : 0) || String(b.date).localeCompare(String(a.date))).map(r => `<tr><td class="l"><b>${esc(r.from)}</b><small style="white-space:normal">${esc(r.date)} · ${esc(r.how)} · ${nm(r.acct)}${r.due ? ' · due ' + esc(r.due) : ''}${r.note ? ' · ' + esc(r.note) : ''}</small>${(k => k.total > k.p ? '<small style="display:block;white-space:normal;max-width:190px">Amount ' + wn(k.p) + (k.fac ? ' + fee ' + wn(k.fac) : '') + (k.day ? ' + daily ' + wn(k.day) + ' (' + k.days + 'd)' : '') + (k.pen ? ' + penalty ' + wn(k.pen) + ' (' + k.late + 'd late)' : '') + '</small>' : '')(debtCalc(r))}</td><td class="${r.paid ? '' : 'dbt'}">${wc(debtCalc(r).total, r.cur || cu(r.acct))}</td><td class="c" style="white-space:nowrap"><button class="${r.paid ? 'ib' : 'go'}" data-x="wdpay|${esc(r.id)}" aria-label="${r.paid ? 'Mark as not paid back' : 'Mark as paid back'}">${r.paid ? 'Paid ✓' : 'Pay back'}</button><button class="x" data-x="wrd|debt|${esc(r.id)}" aria-label="Remove debt">${XCONF === 'wrd|debt|' + r.id ? 'Sure?' : '✕'}</button></td></tr>`).join('');
+    if (!rows) return '<div id="wdebtbox">' + dd('w-list-debt', 'Debt', '<div class="empty">No debt recorded.</div>') + '</div>';
+    const owe = sumBy(W.debt.filter(r => !r.paid), r => wconv(debtCalc(r).total, r.cur || cu(r.acct), d));
+    return '<div id="wdebtbox">' + dd('w-list-debt', 'Debt', wTable('<th class="l">From</th><th>Amount</th><th></th>', rows, `<td class="l">You still owe</td><td class="dbt">${wc(owe, d)}</td><td></td>`)) + '</div>';
 }
 let WRO = false, WTO = false, WAO = false;
 document.addEventListener('toggle', e => { const t = e.target; if (t && t.matches && t.matches('details[data-wtot]')) WTO = t.open; else if (t && t.matches && t.matches('details[data-wavg]')) WAO = t.open; }, true);
@@ -6654,6 +6663,25 @@ document.addEventListener('toggle', e => { const t = e.target; if (t && t.matche
 function dsn(title, body, cls) { return `<section class="glass ${cls || ''}"><div class="wst-h">${title}</div><div style="margin-top:10px">${body}</div></section>`; }
 const dsm = (title, body) => dsn(title, body, 'wsmall');
 function dd(id, title, body, extra) { return `<section class="glass"><details data-acc="${id}"${ACCO[id] ? ' open' : ''}><summary class="wsum">${title}${extra || ''}</summary><div style="margin-top:10px">${body}</div></details></section>`; }
+function wSavTable(W, sv) {
+    const nm = id => { const a = W.accts.find(z => z.id === id); return a ? esc(a.name) : '(removed)'; };
+    const list = W.tr.filter(x => x.from === sv.id || x.to === sv.id).sort((x, y) => String(y.date).localeCompare(String(x.date)));
+    if (!list.length) return dd('w-sav', 'Saving', '<div class="empty">Nothing saved yet.</div>');
+    const rows = list.map(r => { const inn = r.to === sv.id; return `<tr><td class="l"><b>${inn ? 'Saved' : 'Taken out'}</b><small>${esc(String(r.date))} · ${inn ? 'from ' + nm(r.from) : 'to ' + nm(r.to)}${r.note ? ' · ' + esc(r.note) : ''}</small></td><td class="${inn ? 'pos' : 'neg'}">${inn ? '+' : '−'}${wc(NF(inn ? r.got : r.amt), inn ? (r.gcur || sv.cur) : (r.cur || sv.cur))}</td><td class="c"><button class="x" data-x="wrt|${esc(r.id)}" aria-label="Remove">${XCONF === 'wrt|' + r.id ? 'Sure?' : '✕'}</button></td></tr>`; }).join('');
+    return dd('w-sav', 'Saving', wTable('<th class="l">Saving</th><th>Amount</th><th></th>', rows, `<td class="l">Total saved</td><td class="pos">${wc(acctBal(sv).bal, sv.cur)}</td><td></td>`));
+}
+function wSavTab(W, opts) {
+    if (!W.accts.length) return `<section class="glass"><div class="empty">Add an account first, in the Accounts tab.</div></section>`;
+    const sv = W.accts.find(x => x.id === W.savAcct);
+    const pick = dsm('Saving account', `<div class="ef"><select id="wSavAcct" aria-label="Saving account"><option value="">Choose your saving account</option>${W.accts.map(a => `<option value="${esc(a.id)}"${a.id === W.savAcct ? ' selected' : ''}>${esc(a.name)} · ${esc(a.cur)}</option>`).join('')}</select></div><div class="empty" style="padding-bottom:0">Pick the one account you keep only for saving. You can change it any time.</div>`);
+    if (!sv) return pick;
+    const b = acctBal(sv), d = W.disp;
+    const sum = `<section class="glass wsm2"><div class="wst-h">Total saved</div><div class="xs wsm" style="margin-top:12px"><div><b style="color:var(--pos)">${wc(b.bal, sv.cur)}</b><span>${esc(sv.name)}</span></div>${sv.cur !== d ? `<div><b>${wc(wconv(b.bal, sv.cur, d), d)}</b><span>in ${d}</span></div>` : ''}</div></section>`;
+    const others = W.accts.filter(a => a.id !== sv.id).map(a => `<option value="${esc(a.id)}">${esc(a.name)} · ${esc(a.cur)}</option>`).join('');
+    const form = others ? dsm('Save or take out', `<div class="ef"><input type="date" id="wD" value="${WDATE}" aria-label="Date"><select id="wSvK" aria-label="Save or take out"><option value="in">Save money</option><option value="out">Take out</option></select><select id="wSvA" aria-label="Other account">${others}</select><input id="wSvM" type="number" min="0" step="any" placeholder="Amount" aria-label="Amount"><input id="wSvN" maxlength="80" placeholder="Note" aria-label="Note" data-ent="wsav"><button class="go" data-x="wsav">Add</button></div><div class="empty" style="padding-bottom:0">Save moves money from the account you pick into ${esc(sv.name)}. Take out moves it back to that account.</div>`) : '<section class="glass"><div class="empty">Add another account to move money into saving.</div></section>';
+    return pick + sum + form + wSavTable(W, sv);
+}
+document.addEventListener('change', e => { const t = e.target; if (t && t.id === 'wSavAcct') { const W = wal(); W.savAcct = W.accts.some(a => a.id === t.value) ? t.value : ''; save(); render(); } });
 let CPAY = 'cash';
 function payOpts(credit, sel) { const W = wal(); return `<option value="cash"${sel === 'cash' ? ' selected' : ''}>Cash</option>` + W.accts.filter(a => a.name.trim().toLowerCase() !== 'cash').map(a => `<option value="${esc(a.id)}"${sel === a.id ? ' selected' : ''}>${esc(a.name)}</option>`).join('') + (credit ? '<option value="credit">Credit (not paid yet)</option>' : ''); }
 const pmSel = (id, credit, sel) => `<select id="${id}" aria-label="Pay with (wallet account)">${payOpts(credit, sel)}</select>`;
@@ -6732,7 +6760,7 @@ function wRates(W) {
     return `<section class="glass"><details data-wrates="1"${WRO ? ' open' : ''}><summary class="wsum">Exchange rates · ${esc(W.ratesAt)}</summary><div class="xrow2">${rows}</div><div class="cadd"><button class="go" data-x="wfetch">Update rates online</button></div><div class="empty" style="padding-bottom:0">Starting rates are the mid-market rates of 25 Oct 2026. If an online update is blocked, type the rate you see on Google.</div></details></section>`;
 }
 function wTotalTab(W) {
-    const d = W.disp, rows = W.accts.map(a => { const b = acctBal(a), f = x => wconv(x, a.cur, d); return { a, cur: a.cur, init: b.init, bal: b.bal, inc: f(b.inc), exp: f(b.exp), debt: f(b.debt), balD: f(b.bal) }; });
+    const d = W.disp, rows = W.accts.map(a => { const b = acctBal(a), f = x => wconv(x, a.cur, d); return { a, cur: a.cur, init: b.init, bal: b.bal, inc: f(b.inc), exp: f(b.exp), debt: f(b.owe), balD: f(b.bal) }; });
     const g = sumBy(rows, r => r.balD), ti = sumBy(rows, r => r.inc), te = sumBy(rows, r => r.exp), td = sumBy(rows, r => r.debt);
     const sum0 = `<section class="glass wsm2"><div class="wst-h">Total in ${d}</div><div class="xs wsm" style="margin-top:12px"><div><b${g < 0 ? ' class="wless"' : ''}>${g < 0 ? 'You have less' : wc(g, d)}</b><span>All accounts together${g < 0 ? ' · short by ' + wc(-g, d) : ''}</span></div><div><b style="color:var(--pos)">${wc(ti, d)}</b><span>Income</span></div><div><b style="color:var(--neg)">${wc(te, d)}</b><span>Expenses</span></div><div><b class="wdbt">${wc(td, d)}</b><span>Debt you owe</span></div></div></section>`;
     const wAll = W.inc.concat(W.exp).filter(x => W.accts.some(a => a.id === x.acct)).map(x => String(x.date)).sort(), w0 = wAll[0], w1 = wAll[wAll.length - 1];
@@ -6762,7 +6790,8 @@ function wdChips() {
         return `<button class="wdc${k === WDATE ? ' on' : ''}" data-wds="d|${k}" aria-pressed="${k === WDATE}"><span>${lab}<small>${sd}</small></span>${body}</button>`;
     }).join('');
 }
-function wdSync() { const a = document.getElementById('wdshow'), c = document.getElementById('wdchips'), i = document.getElementById('wD'); if (a) a.innerHTML = wdShow(); if (c) c.innerHTML = wdChips(); if (i) i.value = WDATE; wdDayUpd(); }
+function wdDebtRefresh() { const bx = document.getElementById('wdebtbox'); if (bx && WT === 'debt') { const W = wal(); bx.outerHTML = wDebtTable(W, id => { const a = W.accts.find(z => z.id === id); return a ? esc(a.name) : '(removed account)'; }); } else if (WT === 'tot') render(); }
+function wdSync() { try { wdDebtRefresh(); } catch (e) { } const a = document.getElementById('wdshow'), c = document.getElementById('wdchips'), i = document.getElementById('wD'); if (a) a.innerHTML = wdShow(); if (c) c.innerHTML = wdChips(); if (i) i.value = WDATE; wdDayUpd(); }
 function wdDayInfo() { const W = wal(), d = W.disp, f = (list, n) => sumBy(list.filter(x => String(x.date).slice(0, n) === WDATE.slice(0, n) && W.accts.some(a => a.id === x.acct)), x => wconv(NF(x.amt), x.cur || 'ETB', d)); return { i: f(W.inc, 10), e: f(W.exp, 10), mi: f(W.inc, 7), me: f(W.exp, 7), d }; }
 function wdMonLab(k) { return WDATE.slice(0, 7) === TODAY.slice(0, 7) ? 'This month’s ' + k : k.charAt(0).toUpperCase() + k.slice(1) + ' · ' + new Date(WDATE + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); }
 function wdDayLab(k) { const s = new Date(WDATE + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }); return WDATE === TODAY ? 'Today’s ' + k + ' · today only' : WDATE === wdOff(-1) ? 'Yesterday’s ' + k + ' · ' + s : k.charAt(0).toUpperCase() + k.slice(1) + ' · ' + s; }
@@ -6774,7 +6803,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { const t = e.target; if (t && t.id === 'wD' && isDateKey(t.value)) { WDATE = t.value; wdSync(); } });
 function walTab() {
-    const W = wal(), tabs = [['accts', 'Accounts'], ['inc', 'Income'], ['exp', 'Expenses'], ['debt', 'Debt'], ['tot', 'Total']];
+    const W = wal(), tabs = [['accts', 'Accounts'], ['inc', 'Income'], ['exp', 'Expenses'], ['debt', 'Debt'], ['sav', 'Saving'], ['tot', 'Total']];
     const bar = `<div class="seg" style="margin:0 0 16px;width:max-content;max-width:100%" role="group" aria-label="Wallet">${tabs.map(([k, n]) => `<button data-x="wt|${k}" aria-pressed="${WT === k}">${n}</button>`).join('')}</div>`;
     const head = `<div style="font:700 20px Manrope,sans-serif;margin-bottom:14px">${IC('wallet')} Wallet</div>`;
     const opts = W.accts.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
@@ -6787,7 +6816,9 @@ function walTab() {
         const kind = WT;
         body = W.accts.length ? dsm(kind === 'inc' ? 'Add income' : 'Add expense', `<div class="ef"><input type="date" id="wD" value="${WDATE}" aria-label="Date"><select id="wA" aria-label="Account">${opts}</select><input id="wM" type="number" min="0" step="any" placeholder="Amount" aria-label="Amount"><select id="wC" aria-label="Currency"><option value="">Account currency</option>${CURS.map(c => `<option>${c}</option>`).join('')}</select>${kind === 'inc' ? `<select id="wS" aria-label="Where from"><option>Business</option><option>Trading</option><option>Other</option></select>` : ''}<input id="wN" maxlength="80" placeholder="Note" aria-label="Note" data-ent="wadd|${kind}"><button class="go" data-x="wadd|${kind}">Add</button></div>${wRsn(kind)}`) + wEntryTable(W, kind, nm) : `<section class="glass"><div class="empty">Add an account first, in the Accounts tab.</div></section>`;
     } else if (WT === 'debt') {
-        body = W.accts.length ? dsm('Add debt · money you received', `<div class="ef"><input type="date" id="wD" value="${WDATE}" aria-label="Date"><input id="wF" maxlength="60" placeholder="From whom" aria-label="From whom" data-ent="wdebt"><select id="wH" aria-label="How you received it"><option>Cash</option><option>Bank transfer</option></select><select id="wA" aria-label="Received into account">${opts}</select><input id="wM" type="number" min="0" step="any" placeholder="Amount" aria-label="Amount"><select id="wC" aria-label="Currency"><option value="">Account currency</option>${CURS.map(c => `<option>${c}</option>`).join('')}</select><input id="wN" maxlength="80" placeholder="Note" aria-label="Note" data-ent="wdebt"><button class="go" data-x="wdebt">Add</button></div><div class="empty" style="padding-bottom:0">The money is added to the account you pick. Tap “Pay back” when you return it and it is taken out again.</div>`) + wDebtTable(W, nm) : `<section class="glass"><div class="empty">Add an account first, in the Accounts tab.</div></section>`;
+        body = W.accts.length ? dsm('Add debt · money you received', `<div class="ef"><input type="date" id="wD" value="${WDATE}" aria-label="Date"><input id="wF" maxlength="60" placeholder="From whom" aria-label="From whom" data-ent="wdebt"><select id="wH" aria-label="How you received it"><option>Cash</option><option>Bank transfer</option></select><select id="wA" aria-label="Received into account">${opts}</select><input id="wM" type="number" min="0" step="any" placeholder="Amount" aria-label="Amount"><select id="wC" aria-label="Currency"><option value="">Account currency</option>${CURS.map(c => `<option>${c}</option>`).join('')}</select><label class="wdf"><span>Facilitation fee %</span><input id="wFee" type="number" min="0" step="any" placeholder="e.g. 5" aria-label="Facilitation fee percent"></label><label class="wdf"><span>Daily fee % per day</span><input id="wDly" type="number" min="0" step="any" placeholder="e.g. 0.5" aria-label="Daily fee percent"></label><label class="wdf"><span>Due date</span><input id="wDue" type="date" aria-label="Due date"></label><label class="wdf"><span>Penalty % per day late</span><input id="wPen" type="number" min="0" step="any" placeholder="e.g. 2" aria-label="Penalty percent after due date"></label><input id="wN" maxlength="80" placeholder="Note" aria-label="Note" data-ent="wdebt"><button class="go" data-x="wdebt">Add</button></div><style>.wdf{display:flex;flex-direction:column;gap:4px;min-width:0}.wdf>span{font-size:11px;color:var(--dim);line-height:1.2}.wdf>input{width:100%;box-sizing:border-box;min-width:0}</style><div class="empty" style="padding-bottom:0">The money is added to the account you pick. Fees and penalty are percentages of the amount, and the total you owe is calculated for you (it grows each day). Tap “Pay back” when you return it: the full total is taken out again.</div>`) + wDebtTable(W, nm) : `<section class="glass"><div class="empty">Add an account first, in the Accounts tab.</div></section>`;
+    } else if (WT === 'sav') {
+        body = wSavTab(W);
     } else {
         body = wTotalTab(W);
     }
@@ -7047,20 +7078,29 @@ document.addEventListener('click', e => {
         if (kind === 'inc') r.src = ['Business', 'Trading', 'Other'].includes(val('wS')) ? val('wS') : 'Other';
         W[kind].push(r); done();
     }
+    else if (A === 'wsav') {
+        const sv = W.accts.find(x => x.id === W.savAcct); if (!sv) return bad('wSavAcct');
+        const o = W.accts.find(x => x.id === val('wSvA')); if (!o || o.id === sv.id) return bad('wSvA');
+        const m = parseFloat(val('wSvM')); if (!(m > 0) || !Number.isFinite(m)) return bad('wSvM');
+        const out = val('wSvK') === 'out', f = out ? sv : o, t2 = out ? o : sv, amt = Math.min(m, 1e12), ab = acctBal(f), have = ab.bal - ab.debt, d = val('wD');
+        if (amt > have + 1e-9) { brokePop(f.name + ' has ' + wc(Math.max(0, have), f.cur) + ' of your own money' + (ab.debt > 0 ? ' (debt not counted)' : '') + ', so ' + wc(amt, f.cur) + ' was not moved.'); return; }
+        W.tr.push({ id: uid(), date: isDateKey(d) ? d : TODAY, from: f.id, to: t2.id, cur: f.cur, amt, gcur: t2.cur, got: Math.round(wconv(amt, f.cur, t2.cur) * 10000) / 10000, note: cut(val('wSvN').trim(), 80) }); done();
+    }
     else if (A === 'wdebt') {
+        const pct = v => { v = parseFloat(v); return Number.isFinite(v) ? Math.max(0, Math.min(1000, v)) : 0; };
         const amt = parseFloat(val('wM')), acct = val('wA'), d = val('wD'), from = cut(val('wF').trim(), 60);
         if (!W.accts.some(x => x.id === acct)) return bad('wA');
         if (!from) return bad('wF');
         if (!(amt > 0) || !Number.isFinite(amt)) return bad('wM');
         const ac = W.accts.find(x => x.id === acct), cur = CURS.includes(val('wC')) ? val('wC') : ac.cur;
-        W.debt.push({ id: uid(), date: isDateKey(d) ? d : TODAY, from, how: val('wH') === 'Bank transfer' ? 'Bank transfer' : 'Cash', acct, cur, amt: Math.min(amt, 1e12), note: cut(val('wN').trim(), 80), paid: 0 }); done();
+        W.debt.push({ id: uid(), date: isDateKey(d) ? d : TODAY, from, how: val('wH') === 'Bank transfer' ? 'Bank transfer' : 'Cash', acct, cur, amt: Math.min(amt, 1e12), note: cut(val('wN').trim(), 80), paid: 0, fac: pct(val('wFee')), dly: pct(val('wDly')), pen: pct(val('wPen')), due: isDateKey(val('wDue')) ? val('wDue') : '' }); done();
     }
     else if (A === 'wdpay') {
         const r = W.debt.find(x => x.id === a[1]); if (!r) return;
         if (!r.paid) {
             const ac = W.accts.find(x => x.id === r.acct);
-            if (ac) { const need = wconv(NF(r.amt), r.cur || ac.cur, ac.cur), have = acctBal(ac).bal; if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ', so the debt of ' + wc(NF(r.amt), r.cur || ac.cur) + ' cannot be paid back yet.'); return; } }
-            r.paid = 1; r.paidOn = TODAY;
+            if (ac) { const tot = debtCalc(r).total, need = wconv(tot, r.cur || ac.cur, ac.cur), have = acctBal(ac).bal; if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ', so the debt of ' + wc(tot, r.cur || ac.cur) + ' (with fees and penalty) cannot be paid back yet.'); return; } }
+            r.paid = 1; r.paidOn = isDateKey(WDATE) ? WDATE : TODAY;
         } else { r.paid = 0; delete r.paidOn; }
         done();
     }
@@ -7841,6 +7881,43 @@ try {
             const hid = HN.map(n => { let h = S.habits.find(x => String(x.name).trim().toLowerCase() === n.toLowerCase()); if (!h) { h = { id: 'h' + uid(), name: n }; S.habits.push(h); } return h.id; });
             const T = { '2026-11-12': [0, 1, 2, 3, 5, 6, 9, 10], '2026-11-13': [0, 1, 2, 3, 5, 6, 7, 10], '2026-11-14': [0, 1, 5, 6, 9, 10], '2026-11-15': [0, 5, 9, 10], '2026-11-16': [0, 2, 5, 6], '2026-11-17': [0, 5, 9], '2026-11-18': [0, 5, 6, 9], '2026-11-19': [0, 5, 6, 9, 10], '2026-11-20': [0, 2, 3, 5] };
             Object.keys(T).forEach(d => { const a = new Set(S.checks[d] || []); T[d].forEach(i => a.add(hid[i])); S.checks[d] = [...a]; });
+        } catch (e) { }
+    }
+    if (!S.mig.fill2) {
+        S.mig.fill2 = 1;
+        /* Expenses and income of 20 to 25 Nov 2026 (from the Expenses and Income lists). Anything already there is skipped. */
+        try {
+            const W = wal(), near = (a, b) => Math.abs((+a || 0) - (+b || 0)) < 0.005;
+            const acc = n => { let a = W.accts.find(x => String(x.name).trim().toLowerCase() === n.toLowerCase()); if (!a) { a = { id: uid(), name: n, cur: 'ETB', init: 0 }; W.accts.push(a); } return a.id; };
+            const P = '\ud83d\udc27';
+            [['2026-11-25', 30.61, '', '', ''], ['2026-11-25', 100.61, '', '', ''], ['2026-11-25', 3001.2, '', '', 'Room'], ['2026-11-25', 20.61, '', '', 'Transport'], ['2026-11-25', 1201.22, '', '', 'Babe nail'], ['2026-11-25', 100.61, '', '', 'Short'],
+             ['2026-11-25', 300.61, '', '', 'Pp'], ['2026-11-25', 400.61, '', '', 'Rekik'], ['2026-11-25', 250.61, '', '', 'Babyoil'], ['2026-11-25', 200.61, '', '', 'Haircut'],
+             ['2026-11-22', 200.61, '', '', P], ['2026-11-22', 152.61, 'Poultry', 'Layers', 'Nail'], ['2026-11-20', 200.61, '', '', 'Ertib']].forEach(([date, amt, rb, rc, note]) => {
+                const id = acc('CBE1'), full = [rb, rc, note].filter(Boolean).join(' \u00b7 ');
+                if (W.exp.some(x => x.date === date && x.acct === id && near(x.amt, amt) && String(x.note || '') === full)) return;
+                const r = { id: uid(), date, acct: id, cur: 'ETB', amt, note: full }; if (rb) { r.rb = rb; r.rc = rc; } W.exp.push(r);
+            });
+            [['2026-11-22', 'Cash', 400, '', 'Business'], ['2026-11-22', 'CBE1', 1000, 'Dads', 'Other'], ['2026-11-22', 'CBE2', 25000, 'Dads', 'Other'], ['2026-11-20', 'CBE1', 200, 'Moms', 'Other']].forEach(([date, an, amt, note, src]) => {
+                const id = acc(an);
+                if (W.inc.some(x => x.date === date && x.acct === id && near(x.amt, amt) && String(x.note || '') === note)) return;
+                W.inc.push({ id: uid(), date, acct: id, cur: 'ETB', amt, note, src });
+            });
+            /* The 1,601.2 cage expense was in twice (once as "Cage"); keep the "Poultry · Layers · Cage welding" one. */
+            if (W.exp.some(x => x.date === '2026-11-15' && near(x.amt, 1601.2) && x.note === 'Poultry \u00b7 Layers \u00b7 Cage welding')) {
+                const i = W.exp.findIndex(x => x.date === '2026-11-15' && near(x.amt, 1601.2) && x.note === 'Cage'); if (i >= 0) W.exp.splice(i, 1);
+            }
+        } catch (e) { }
+    }
+    if (!S.mig.fill3) {
+        S.mig.fill3 = 1;
+        /* Bank to bank transfers of 25 Nov 2026. Anything already there is skipped. */
+        try {
+            const W = wal();
+            const acc = n => { let a = W.accts.find(x => String(x.name).trim().toLowerCase() === n.toLowerCase()); if (!a) { a = { id: uid(), name: n, cur: 'ETB', init: 0 }; W.accts.push(a); } return a.id; };
+            [['2026-11-25', 'CBE2', 'CBE1', 25000], ['2026-11-25', 'CBE1', 'Telebirr', 1040]].forEach(([date, f, t, amt]) => {
+                const from = acc(f), to = acc(t);
+                if (!W.tr.some(x => x.date === date && x.from === from && x.to === to && x.amt === amt)) W.tr.push({ id: uid(), date, from, to, cur: 'ETB', amt, gcur: 'ETB', got: amt, note: '' });
+            });
         } catch (e) { }
     }
     if (isO(ruS().dc)) Object.keys(ruS().dc).forEach(syncRuach);
