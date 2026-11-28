@@ -4374,8 +4374,8 @@ function trPost(kind, acctId, amt, cur, date, note) {
     const W = wal(), ac = W.accts.find(x => x.id === acctId);
     if (!ac || !(amt > 0)) return '';
     if (kind === 'exp') {
-        const need = wconv(amt, cur, ac.cur), ab = acctBal(ac), have = ab.bal - ab.debt;
-        if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ' of your own money, so ' + wc(amt, cur) + ' was not taken from it.'); return null; }
+        const need = wconv(amt, cur, ac.cur), ab = acctBal(ac), have = ab.bal;
+        if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ' available, so ' + wc(amt, cur) + ' was not taken from it.'); return null; }
     }
     const r = { id: uid(), date: isDateKey(date) ? date : TODAY, acct: ac.id, cur, amt: Math.min(amt, 1e12), note: cut(note || '', 100), tr: 1 };
     if (kind === 'inc') r.src = 'Trading';
@@ -6697,8 +6697,8 @@ function walPost(kind, key, amt, label, date, note) {
     if (!(amt > 0) || key === 'credit') return '';
     const W = wal(), ac = walAcct(key);
     if (kind === 'exp') {
-        const need = wconv(amt, 'ETB', ac.cur), ab = acctBal(ac), have = ab.bal - ab.debt;
-        if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ' of your own money, so ' + wc(amt, 'ETB') + ' was not added.'); return null; }
+        const need = wconv(amt, 'ETB', ac.cur), ab = acctBal(ac), have = ab.bal;
+        if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ' available, so ' + wc(amt, 'ETB') + ' was not added.'); return null; }
     }
     const r = { id: uid(), date: isDateKey(date) ? date : TODAY, acct: ac.id, cur: 'ETB', amt: Math.min(amt, 1e12), note: cut([label, note].filter(Boolean).join(' · '), 100), biz: 1 };
     if (kind === 'inc') r.src = 'Business';
@@ -7069,8 +7069,8 @@ document.addEventListener('click', e => {
         if (!(amt > 0) || !Number.isFinite(amt)) return bad('wM');
         const ac = W.accts.find(x => x.id === acct), cur = CURS.includes(val('wC')) ? val('wC') : ac.cur;
         if (kind === 'exp') {
-            const need = wconv(amt, cur, ac.cur), ab = acctBal(ac), have = ab.bal - ab.debt; /* your own money: borrowed debt is not counted as spendable */
-            if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ' of your own money' + (ab.debt > 0 ? ' (debt not counted)' : '') + ', so ' + wc(amt, cur) + ' was not added.'); return; }
+            const need = wconv(amt, cur, ac.cur), ab = acctBal(ac), have = ab.bal; /* borrowed debt counts as your money and can be spent */
+            if (need > have + 1e-9) { brokePop(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ' available' + ', so ' + wc(amt, cur) + ' was not added.'); return; }
         }
         const rb = kind === 'exp' || val('wS') === 'Business' ? val('wRb') : '', rc = rb ? val('wRc') : '', rs = [rb, rc].filter(Boolean).join(' · ');
         const r = { id: uid(), date: isDateKey(d) ? d : TODAY, acct, cur, amt: Math.min(amt, 1e12), note: cut([rs, val('wN').trim()].filter(Boolean).join(' · '), 100) };
@@ -7082,8 +7082,8 @@ document.addEventListener('click', e => {
         const sv = W.accts.find(x => x.id === W.savAcct); if (!sv) return bad('wSavAcct');
         const o = W.accts.find(x => x.id === val('wSvA')); if (!o || o.id === sv.id) return bad('wSvA');
         const m = parseFloat(val('wSvM')); if (!(m > 0) || !Number.isFinite(m)) return bad('wSvM');
-        const out = val('wSvK') === 'out', f = out ? sv : o, t2 = out ? o : sv, amt = Math.min(m, 1e12), ab = acctBal(f), have = ab.bal - ab.debt, d = val('wD');
-        if (amt > have + 1e-9) { brokePop(f.name + ' has ' + wc(Math.max(0, have), f.cur) + ' of your own money' + (ab.debt > 0 ? ' (debt not counted)' : '') + ', so ' + wc(amt, f.cur) + ' was not moved.'); return; }
+        const out = val('wSvK') === 'out', f = out ? sv : o, t2 = out ? o : sv, amt = Math.min(m, 1e12), ab = acctBal(f), have = ab.bal, d = val('wD');
+        if (amt > have + 1e-9) { brokePop(f.name + ' has ' + wc(Math.max(0, have), f.cur) + ' available' + ', so ' + wc(amt, f.cur) + ' was not moved.'); return; }
         W.tr.push({ id: uid(), date: isDateKey(d) ? d : TODAY, from: f.id, to: t2.id, cur: f.cur, amt, gcur: t2.cur, got: Math.round(wconv(amt, f.cur, t2.cur) * 10000) / 10000, note: cut(val('wSvN').trim(), 80) }); done();
     }
     else if (A === 'wdebt') {
@@ -7133,8 +7133,8 @@ function b2bHint() {
     const o = document.getElementById('b2bPop'); if (!o) return;
     const W = wal(), f = W.accts.find(x => x.id === o.querySelector('#b2bF').value), t = W.accts.find(x => x.id === o.querySelector('#b2bTo').value), m = parseFloat(o.querySelector('#b2bM').value), h = o.querySelector('#b2bH');
     if (!f || !t) { h.textContent = ''; return; }
-    const ab = acctBal(f), have = Math.max(0, ab.bal - ab.debt);
-    let msg = f.name + ' has ' + wc(have, f.cur) + ' of your own money.';
+    const ab = acctBal(f), have = Math.max(0, ab.bal);
+    let msg = f.name + ' has ' + wc(have, f.cur) + ' available.';
     if (f.id === t.id) msg = 'Pick two different banks.';
     else if (m > 0) msg += ' ' + t.name + ' gets ' + wc(wconv(m, f.cur, t.cur), t.cur) + '.';
     h.textContent = msg;
@@ -7144,8 +7144,8 @@ function b2bGo() {
     const f = W.accts.find(x => x.id === g('#b2bF').value), t = W.accts.find(x => x.id === g('#b2bTo').value), m = parseFloat(g('#b2bM').value), d = g('#b2bD').value;
     if (!f || !t || f.id === t.id) { b2bHint(); alertX('Pick two different banks.'); return; }
     if (!(m > 0) || !Number.isFinite(m)) { g('#b2bM').focus(); return; }
-    const amt = Math.min(m, 1e12), ab = acctBal(f), have = ab.bal - ab.debt;
-    if (amt > have + 1e-9) { brokePop(f.name + ' has ' + wc(Math.max(0, have), f.cur) + ' of your own money' + (ab.debt > 0 ? ' (debt not counted)' : '') + ', so ' + wc(amt, f.cur) + ' was not moved.'); return; }
+    const amt = Math.min(m, 1e12), ab = acctBal(f), have = ab.bal;
+    if (amt > have + 1e-9) { brokePop(f.name + ' has ' + wc(Math.max(0, have), f.cur) + ' available' + ', so ' + wc(amt, f.cur) + ' was not moved.'); return; }
     const got = Math.round(wconv(amt, f.cur, t.cur) * 10000) / 10000;
     W.tr.push({ id: uid(), date: isDateKey(d) ? d : TODAY, from: f.id, to: t.id, cur: f.cur, amt, gcur: t.cur, got, note: cut(g('#b2bN').value.trim(), 80) });
     save(); o.hidden = true; render();
