@@ -3,6 +3,11 @@
 .offrow button{width:100%;text-align:left;border:1.5px dashed var(--em);background:transparent;color:var(--ink);border-radius:12px;padding:9px 12px;font-weight:700;font-size:13.5px}
 .offrow button.on{border-style:solid;background:color-mix(in srgb,var(--em) 20%,transparent)}
 .bkcat{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:-4px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bkr{flex:0 0 auto;border:0;background:none;color:var(--rc,var(--ink));padding:0 4px;font-weight:800;font-size:18px;letter-spacing:0;text-transform:none;white-space:nowrap}
+.bkr b{font-weight:800}.bkr em,.bkd10{font-style:normal;font-weight:800;color:#34c759}
+.bkrn{flex:0 0 64px;width:64px;box-sizing:border-box;font:inherit;font-size:17px;font-weight:800;text-align:center;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);padding:5px 4px;letter-spacing:0;text-transform:none}
+.bkl2{display:flex;flex-direction:column;gap:3px}.bkl2>small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.bkrt{display:flex;align-items:center;gap:10px}.bkrt input{flex:1;min-width:0;height:28px;margin:0}
 .bkcat::-webkit-scrollbar{display:none}
 .bkcat button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap}
 .bkcat button em{font-style:normal;font-size:12px;opacity:.75}
@@ -2365,6 +2370,10 @@ function booksRead() {
 }
 /* Finished-book notes: cover photo, author, characters and moral. Saved on each book (b.cover / b.author / b.chars / b.moral). */
 const BKOPEN = new Set(), BKK = {}; let BKCAT = 'All';
+/* Rating colours: under 5 red, 5 orange, 6-7 greenish yellow, 8-10 green. */
+function bkCol(n) { return n < 5 ? '#ff4d4f' : n < 6 ? '#ff9f0a' : n <= 7 ? '#c6d936' : '#34c759'; }
+/* The rating number takes the colour; the /10 stays green. */
+function bkRt(v) { return '<span class="bkr"><b style="color:' + bkCol(v) + '">' + (Math.round(v * 10) / 10) + '</b><em>/10</em></span>'; }
 function bkType(b) { return BTYPES.includes(b.type) ? b.type : 'No type'; }
 function bookNotes() {
     const all = S.books.filter(b => pc(b.page, b.pages) >= 1); if (!all.length) return '';
@@ -2379,21 +2388,24 @@ function bookNotes() {
         const open = BKOPEN.has(b.id), cast = b.cast;
         const sum = [b.author, cast.length ? cast.length + ' character' + (cast.length === 1 ? '' : 's') : ''].filter(Boolean).join(' · ') || 'Tap to add notes';
         const th = b.cover ? `<img class="bkth" src="${b.cover}" alt="">` : '<span class="bkth bkph">+</span>';
-        const head = `<button class="bkh" data-bko="${b.id}" aria-expanded="${open}">${th}<span class="bkt"><b>${esc(b.title)}</b><small>${esc(sum)}</small></span><i>${open ? '▴' : '▾'}</i></button>`;
+        const head = `<button class="bkh" data-bko="${b.id}" aria-expanded="${open}">${th}<span class="bkt"><b>${esc(b.title)}</b><small>${esc(sum)}</small></span>${b.rating ? bkRt(b.rating) : ''}<i>${open ? '▴' : '▾'}</i></button>`;
         if (!open) return `<div class="bkc">${head}</div>`;
         const k = BKK[b.id] || 'm';
         const pills = ['m', 'o'].map(kk => { const l = cast.map((c, i) => ({ c, i })).filter(x => x.c.k === kk); return l.length ? `<div class="bkg"><small>${kk === 'm' ? 'Main characters' : 'Other characters'}</small><div class="bkp">${l.map(x => `<span class="pill ${kk}">${esc(x.c.n)}<button data-crm="${b.id}|${x.i}" aria-label="Remove ${esc(x.c.n)}">✕</button></span>`).join('')}</div></div>` : ''; }).join('');
         const cov = `<div class="bkcov">${b.cover ? `<img src="${b.cover}" alt="Cover of ${esc(b.title)}"><button class="bkx" data-bcx="${b.id}" aria-label="Remove cover">✕</button>` : '<span aria-hidden="true">+</span>'}<input type="file" accept="image/*" data-bcv="${b.id}" aria-label="Add cover picture for ${esc(b.title)}"></div>`;
         const au = `<label class="bkl">Author<input maxlength="80" data-bf="${b.id}|author" placeholder="Who wrote it?" value="${esc(b.author || '')}"></label>`;
         const ch = `<div class="bkl">Characters<div class="bkadd"><input data-cin="${b.id}" maxlength="40" placeholder="Add a character"><button class="bkk${k === 'm' ? ' main' : ''}" data-ckind="${b.id}" data-k="${k}">${k === 'm' ? 'Main' : 'Other'}</button><button class="bka" data-cadd="${b.id}" aria-label="Add character">+</button></div></div>${pills}`;
-        const mo = `<label class="bkl">Moral<textarea rows="2" maxlength="400" data-bf="${b.id}|moral" placeholder="What is the lesson?">${esc(b.moral || '')}</textarea></label>`;
-        return `<div class="bkc open">${head}<div class="bkbody">${cov}<div class="bkf2">${au}${ch}${mo}</div></div></div>`;
+        const rv = +b.rating || 0, rt = `<div class="bkl2"><small>Rating</small><div class="bkrt"><input type="range" min="0" max="10" step="0.1" value="${rv}" data-brt="${b.id}" aria-label="Rating out of 10" style="accent-color:${bkCol(rv)}"><input type="number" class="bkrn" min="0" max="10" step="0.1" inputmode="decimal" placeholder="0" value="${rv || ''}" data-brn="${b.id}" aria-label="Type a rating, for example 6.7" style="color:${rv ? bkCol(rv) : ''}"><em class="bkd10">/10</em></div></div>`;
+        const mo = `<label class="bkl">What is it about<textarea rows="2" maxlength="600" data-bf="${b.id}|about" placeholder="Short summary of the book">${esc(b.about !== undefined ? b.about : (b.moral || ''))}</textarea></label>`;
+        return `<div class="bkc open">${head}<div class="bkbody">${cov}<div class="bkf2">${au}${rt}${ch}${mo}</div></div></div>`;
     }).join('')}</section>`;
 }
+document.addEventListener('input', e => { const t = e.target; if (!t || !t.dataset || !(t.dataset.brt || t.dataset.brn)) return; const row = t.parentNode, rg = row.querySelector('[data-brt]'), nm = row.querySelector('[data-brn]'); let v = parseFloat(t.value); if (!(v >= 0)) v = 0; v = Math.min(10, v); if (t === rg && nm) nm.value = v ? (Math.round(v * 10) / 10) : ''; if (t === nm && rg) rg.value = v; const c = bkCol(v); if (rg) rg.style.accentColor = c; if (nm) nm.style.color = v ? c : ''; });
 document.addEventListener('keydown', e => { const t = e.target; if (e.key === 'Enter' && t && t.dataset && t.dataset.cin) { e.preventDefault(); const bt = t.parentNode.querySelector('[data-cadd]'); if (bt) bt.click(); } });
 document.addEventListener('change', e => {
     const t = e.target; if (!t || !t.dataset) return;
-    if (t.dataset.bf) { const [id, k] = t.dataset.bf.split('|'), b = S.books.find(x => x.id === id); if (b && ['author', 'chars', 'moral'].includes(k)) { b[k] = t.value.trim(); save(); } return; }
+    if (t.dataset.brt || t.dataset.brn) { const b = S.books.find(x => x.id === (t.dataset.brt || t.dataset.brn)); if (b) { let v = parseFloat(t.value); if (!(v >= 0)) v = 0; b.rating = Math.round(Math.min(10, v) * 10) / 10; save(); render(); } return; }
+    if (t.dataset.bf) { const [id, k] = t.dataset.bf.split('|'), b = S.books.find(x => x.id === id); if (b && ['author', 'chars', 'moral', 'about'].includes(k)) { b[k] = t.value.trim(); save(); } return; }
     if (t.dataset.bcv && t.files && t.files[0]) {
         const b = S.books.find(x => x.id === t.dataset.bcv), fl = t.files[0]; t.value = ''; if (!b) return;
         const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => {
@@ -9514,6 +9526,43 @@ try{apply()}catch(e){}
         e.animate(K, { duration: 700, easing: 'ease-in-out' });
     }
     setInterval(shake, 10000);
+})();
+</script>
+<script>
+/* Zoom-proof bottom bar: the navigator and the Tools button live in one box that follows the visible screen, so pinch-zoom never moves them. */
+(function () {
+    try {
+        var vv = window.visualViewport; if (!vv || !document.body) return;
+        var IDS = ['views', 'nvb', 'nvh', 'nv', 'db-tools'], ST = { on: false, k: 1, dx: 0, dy: 0, H: 0 };
+        var st = document.createElement('style');
+        st.textContent = '#dbAnchor{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9998;transform-origin:0 100%}#dbAnchor>#views,#dbAnchor>#db-tools{pointer-events:auto}';
+        document.head.appendChild(st);
+        var box = document.createElement('div'); box.id = 'dbAnchor'; document.body.appendChild(box);
+        function sweep() { IDS.forEach(function (id) { var e = document.getElementById(id); if (e && e.parentNode !== box) box.appendChild(e); }); }
+        sweep();
+        new MutationObserver(sweep).observe(document.body, { childList: true });
+        /* While zoomed, report the bar's own measurements as if unzoomed, so the navigator's maths stays right. */
+        var gb = Element.prototype.getBoundingClientRect;
+        Element.prototype.getBoundingClientRect = function () {
+            var r = gb.call(this);
+            if (!ST.on || !box.contains(this)) return r;
+            var X = function (x) { return (x - ST.dx) / ST.k; }, Y = function (y) { return ST.H + (y - ST.H - ST.dy) / ST.k; };
+            var l = X(r.left), t = Y(r.top), rr = X(r.right), b = Y(r.bottom);
+            return new DOMRect(l, t, rr - l, b - t);
+        };
+        var raf = 0;
+        function fit() {
+            raf = 0;
+            var s = vv.scale || 1, H = document.documentElement.clientHeight, dx = vv.offsetLeft, dy = vv.offsetTop + vv.height - H;
+            if (Math.abs(s - 1) < .01 && Math.abs(dx) < .5 && Math.abs(dy) < .5) { ST.on = false; box.style.transform = ''; return; }
+            ST.on = true; ST.k = 1 / s; ST.dx = dx; ST.dy = dy; ST.H = H;
+            box.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + (1 / s) + ')';
+        }
+        function req() { if (!raf) raf = requestAnimationFrame(fit); }
+        vv.addEventListener('resize', req); vv.addEventListener('scroll', req);
+        window.addEventListener('orientationchange', req); window.addEventListener('resize', req);
+        fit();
+    } catch (_) { }
 })();
 </script>
 </body></html>
