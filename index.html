@@ -2,6 +2,36 @@
 .offrow{margin:0 0 10px}
 .offrow button{width:100%;text-align:left;border:1.5px dashed var(--em);background:transparent;color:var(--ink);border-radius:12px;padding:9px 12px;font-weight:700;font-size:13.5px}
 .offrow button.on{border-style:solid;background:color-mix(in srgb,var(--em) 20%,transparent)}
+.bkcat{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:-4px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bkcat::-webkit-scrollbar{display:none}
+.bkcat button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.bkcat button em{font-style:normal;font-size:12px;opacity:.75}
+.bkcat button.on{color:var(--ink);border-color:var(--em);background:color-mix(in srgb,var(--em) 22%,transparent)}
+.bkd h2{margin:0 0 12px}
+.bkc{padding:8px 10px;margin-bottom:10px;border:1px solid var(--line);border-radius:16px}
+.bkh{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;color:var(--ink);text-align:left}
+.bkth{width:36px;height:50px;border-radius:8px;object-fit:cover;flex:0 0 36px}
+.bkph{display:grid;place-items:center;border:1.5px dashed var(--em);color:var(--em);font-size:20px}
+.bkt{flex:1;min-width:0;display:flex;flex-direction:column}.bkt b{font-size:15px}.bkt small{color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bkh i{font-style:normal;color:var(--dim)}
+.bkbody{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
+.bkadd{display:flex;gap:6px}.bkadd input{flex:1;min-width:0}
+.bkk,.bka{border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--dim);padding:0 10px;font-size:13px;font-weight:700;flex:0 0 auto;letter-spacing:0;text-transform:none}
+.bkk.main{color:var(--ink);border-color:var(--em);background:color-mix(in srgb,var(--em) 20%,transparent)}
+.bka{background:var(--em);color:var(--on,#000);border:0;width:38px;font-size:20px;padding:0}
+.bkg{margin-top:2px}.bkg small{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.bkp{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;font-size:13px;border:1px solid var(--line);color:var(--ink);letter-spacing:0;text-transform:none}
+.pill.m{border-color:var(--em);background:color-mix(in srgb,var(--em) 18%,transparent)}
+.pill button{border:0;background:none;color:var(--dim);padding:0 2px;font-size:11px}
+.bkcov{position:relative;flex:0 0 72px;height:100px;border:2px dashed var(--em);border-radius:12px;display:grid;place-items:center;overflow:hidden;color:var(--em);font-size:38px;font-weight:300;background:color-mix(in srgb,var(--em) 8%,transparent)}
+.bkcov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bkcov input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.bkcov .bkx{position:absolute;top:4px;right:4px;z-index:2;width:22px;height:22px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;line-height:22px}
+.bkf2{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.bkf2>b{font-size:16px;color:var(--ink)}
+.bkl{display:flex;flex-direction:column;gap:3px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.bkl input,.bkl textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:7px 10px;resize:vertical}
 .offv{position:relative;padding:0;min-width:46px}
 .cbv{position:absolute;inset:3px 2px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;border:1.5px solid var(--em);border-radius:12px;background:rgba(255,180,84,.16);background:color-mix(in srgb,var(--em) 20%,transparent);color:var(--ink);font-size:12px;font-weight:700;letter-spacing:.04em;overflow:hidden;padding:4px 2px;text-align:center}
 .offh{display:block;margin:3px auto 0;width:22px;height:22px;line-height:22px}
@@ -2333,7 +2363,46 @@ function booksRead() {
     const rows = Array.from({ length: n }, (_, i) => `<tr>${cols.map((c, k) => cell(by[k][i], c)).join('')}</tr>`).join('');
     return `<section class="glass"><h2>Books I read · ${fin.length}</h2>${fin.length ? wTable(cols.map(c => `<th class="l">${c}</th>`).join(''), rows, cols.map((c, k) => `<td class="l">${by[k].length} book${by[k].length === 1 ? '' : 's'}</td>`).join('')) : '<div class="empty">When you finish a book (tap Finished or reach its last page) it appears here under its type.</div>'}</section>`;
 }
-function reading() { return subBar(RTAB, [['books', IC('books') + ' Books'], ['bible', IC('book') + ' Bible']], 'rtab') + (RTAB === 'bible' ? bible() : books()); }
+/* Finished-book notes: cover photo, author, characters and moral. Saved on each book (b.cover / b.author / b.chars / b.moral). */
+const BKOPEN = new Set(), BKK = {}; let BKCAT = 'All';
+function bkType(b) { return BTYPES.includes(b.type) ? b.type : 'No type'; }
+function bookNotes() {
+    const all = S.books.filter(b => pc(b.page, b.pages) >= 1); if (!all.length) return '';
+    const cats = ['All'].concat(BTYPES, all.some(b => bkType(b) === 'No type') ? ['No type'] : []);
+    if (!cats.includes(BKCAT)) BKCAT = 'All';
+    const cnt = c => c === 'All' ? all.length : all.filter(b => bkType(b) === c).length;
+    const bar = `<div class="bkcat" role="tablist" aria-label="Book category">${cats.map(c => `<button role="tab" aria-selected="${c === BKCAT}" class="${c === BKCAT ? 'on' : ''}" data-bcat="${c}">${c}<em>${cnt(c)}</em></button>`).join('')}</div>`;
+    const fin = all.filter(b => BKCAT === 'All' || bkType(b) === BKCAT);
+    if (!fin.length) return bar + `<section class="glass bkd"><h2>${BKCAT}</h2><div class="empty" style="padding:0">No finished ${BKCAT.toLowerCase()} books yet.</div></section>`;
+    return bar + `<section class="glass bkd"><h2>${BKCAT === 'All' ? 'Book notes' : BKCAT} · ${fin.length}</h2>${fin.map(b => {
+        if (!b.cast) b.cast = String(b.chars || '').split(/[,\n]+/).map(x => x.trim()).filter(Boolean).map(n => ({ n, k: 'm' }));
+        const open = BKOPEN.has(b.id), cast = b.cast;
+        const sum = [b.author, cast.length ? cast.length + ' character' + (cast.length === 1 ? '' : 's') : ''].filter(Boolean).join(' · ') || 'Tap to add notes';
+        const th = b.cover ? `<img class="bkth" src="${b.cover}" alt="">` : '<span class="bkth bkph">+</span>';
+        const head = `<button class="bkh" data-bko="${b.id}" aria-expanded="${open}">${th}<span class="bkt"><b>${esc(b.title)}</b><small>${esc(sum)}</small></span><i>${open ? '▴' : '▾'}</i></button>`;
+        if (!open) return `<div class="bkc">${head}</div>`;
+        const k = BKK[b.id] || 'm';
+        const pills = ['m', 'o'].map(kk => { const l = cast.map((c, i) => ({ c, i })).filter(x => x.c.k === kk); return l.length ? `<div class="bkg"><small>${kk === 'm' ? 'Main characters' : 'Other characters'}</small><div class="bkp">${l.map(x => `<span class="pill ${kk}">${esc(x.c.n)}<button data-crm="${b.id}|${x.i}" aria-label="Remove ${esc(x.c.n)}">✕</button></span>`).join('')}</div></div>` : ''; }).join('');
+        const cov = `<div class="bkcov">${b.cover ? `<img src="${b.cover}" alt="Cover of ${esc(b.title)}"><button class="bkx" data-bcx="${b.id}" aria-label="Remove cover">✕</button>` : '<span aria-hidden="true">+</span>'}<input type="file" accept="image/*" data-bcv="${b.id}" aria-label="Add cover picture for ${esc(b.title)}"></div>`;
+        const au = `<label class="bkl">Author<input maxlength="80" data-bf="${b.id}|author" placeholder="Who wrote it?" value="${esc(b.author || '')}"></label>`;
+        const ch = `<div class="bkl">Characters<div class="bkadd"><input data-cin="${b.id}" maxlength="40" placeholder="Add a character"><button class="bkk${k === 'm' ? ' main' : ''}" data-ckind="${b.id}" data-k="${k}">${k === 'm' ? 'Main' : 'Other'}</button><button class="bka" data-cadd="${b.id}" aria-label="Add character">+</button></div></div>${pills}`;
+        const mo = `<label class="bkl">Moral<textarea rows="2" maxlength="400" data-bf="${b.id}|moral" placeholder="What is the lesson?">${esc(b.moral || '')}</textarea></label>`;
+        return `<div class="bkc open">${head}<div class="bkbody">${cov}<div class="bkf2">${au}${ch}${mo}</div></div></div>`;
+    }).join('')}</section>`;
+}
+document.addEventListener('keydown', e => { const t = e.target; if (e.key === 'Enter' && t && t.dataset && t.dataset.cin) { e.preventDefault(); const bt = t.parentNode.querySelector('[data-cadd]'); if (bt) bt.click(); } });
+document.addEventListener('change', e => {
+    const t = e.target; if (!t || !t.dataset) return;
+    if (t.dataset.bf) { const [id, k] = t.dataset.bf.split('|'), b = S.books.find(x => x.id === id); if (b && ['author', 'chars', 'moral'].includes(k)) { b[k] = t.value.trim(); save(); } return; }
+    if (t.dataset.bcv && t.files && t.files[0]) {
+        const b = S.books.find(x => x.id === t.dataset.bcv), fl = t.files[0]; t.value = ''; if (!b) return;
+        const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => {
+            const sc = Math.min(1, 420 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.width * sc)); cv.height = Math.max(1, Math.round(im.height * sc)); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+            b.cover = cv.toDataURL('image/jpeg', .72); save(); render();
+        }; im.src = fr.result; }; fr.readAsDataURL(fl);
+    }
+});
+function reading() { return subBar(RTAB, [['books', IC('books') + ' Books'], ['bible', IC('book') + ' Bible']], 'rtab') + (RTAB === 'bible' ? bible() : books() + bookNotes()); }
 
 /* ---------- Ruach: ንባብ (reading) and ዜማ (chant) ---------- */
 const RU_T = [['Daily', 10], ['Monday', 9], ['Tuesday', 15], ['Wednesday', 8], ['Thursday', 7], ['Friday', 6], ['Saturday', 10], ['Sunday', 9], ['Gate of Light', 13], ['The Angels Praise Her', 3], ['The Image of Mary', 60], ['The Image of Jesus', 57]];
@@ -5191,6 +5260,29 @@ document.addEventListener('click', ev => {
     }
     else if (D.da2) {
         S.actual[anchor] = (S.actual[anchor] || []).filter(a => a.id !== D.da2);
+        save();
+    }
+    else if (D.bcat) {
+        BKCAT = D.bcat;
+    }
+    else if (D.bko) {
+        if (BKOPEN.has(D.bko)) BKOPEN.delete(D.bko); else BKOPEN.add(D.bko);
+    }
+    else if (D.ckind) {
+        const kk = t.dataset.k === 'm' ? 'o' : 'm'; BKK[D.ckind] = kk; t.dataset.k = kk; t.textContent = kk === 'm' ? 'Main' : 'Other'; t.classList.toggle('main', kk === 'm');
+        return;
+    }
+    else if (D.cadd) {
+        const inp = t.parentNode.querySelector('input'), v = inp ? inp.value.trim() : '', b = S.books.find(x => x.id === D.cadd);
+        if (!b || !v) { if (inp) inp.focus(); return; }
+        (b.cast = b.cast || []).push({ n: v.slice(0, 40), k: BKK[b.id] || 'm' }); save();
+        setTimeout(() => { const i = document.querySelector('[data-cin="' + b.id + '"]'); if (i) i.focus(); }, 60);
+    }
+    else if (D.crm) {
+        const [id, ix] = D.crm.split('|'), b = S.books.find(x => x.id === id); if (b && b.cast) { b.cast.splice(+ix, 1); save(); }
+    }
+    else if (D.bcx) {
+        const b = S.books.find(x => x.id === D.bcx); if (b) delete b.cover;
         save();
     }
     else if (D.bd) {
