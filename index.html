@@ -959,7 +959,7 @@ const saveSoon = () => { savePending = true; clearTimeout(saveTimer); saveTimer 
 
 let view = 'dash', anchor = TODAY, atype = 'Days';
 /* Activity group: Month, Weekly Activity and Archive live under one top tab with a category bar */
-const ACTV = ['month', 'week', 'buy', 'social', 'archive'];
+const ACTV = ['month', 'week', 'buy', 'social', 'apply', 'archive'];
 let lastAct = 'month';
 
 const DKEY = /^\d{4}-\d{2}-\d{2}$/, MAXB = 8000000, BADK = new Set(['__proto__', 'constructor', 'prototype']);
@@ -4775,9 +4775,9 @@ function renderInner() {
     const ad = parse(anchor), ay = ad.getFullYear(), cy = new Date().getFullYear();
     setHTML($('#mSel'), MN.map((n, i) => `<option value="${i}" ${i === ad.getMonth() ? 'selected' : ''}>${n}</option>`).join(''));
     setHTML($('#ySel'), [...new Set([cy - 2, cy - 1, cy, cy + 1, ay])].sort((a, b) => a - b).map(v => `<option ${v === ay ? 'selected' : ''}>${v}</option>`).join(''));
-    document.querySelectorAll('#prev,#now,#next,#mSel,#ySel').forEach(b => b.hidden = view === 'ruach' || view === 'archive' || view === 'wal' || view === 'events' || view === 'road' || view === 'cut' || view === 'law' || view === 'week' || view === 'buy' || view === 'social' || view === 'read' || view === 'en' || (view === 'month' && (b.id === 'prev' || b.id === 'now' || b.id === 'next')) || ((view === 'gym' || view === 'trade' || view === 'biz') && (b.id === 'mSel' || b.id === 'ySel')));
+    document.querySelectorAll('#prev,#now,#next,#mSel,#ySel').forEach(b => b.hidden = view === 'ruach' || view === 'archive' || view === 'wal' || view === 'events' || view === 'road' || view === 'cut' || view === 'law' || view === 'week' || view === 'buy' || view === 'social' || view === 'apply' || view === 'read' || view === 'en' || (view === 'month' && (b.id === 'prev' || b.id === 'now' || b.id === 'next')) || ((view === 'gym' || view === 'trade' || view === 'biz') && (b.id === 'mSel' || b.id === 'ySel')));
     document.querySelector('.nav').style.display = (view === 'dash' || view === 'events' || view === 'road' || view === 'cut' || view === 'law' || view === 'ruach' || view === 'gym' || view === 'biz' || view === 'trade' || view === 'fs' || view === 'wal' || view === 'en') ? 'none' : '';
-    setHTML($('#app'), (ACTV.includes(view) ? `<div class="seg actbar" style="margin:0 0 16px;width:max-content;max-width:100%" role="group" aria-label="Activity categories">${[['month', 'cal', 'Month'], ['week', 'target', 'Weekly Activity'], ['buy', 'cart', 'Things to Buy'], ['social', 'chat', 'Social Media'], ['archive', 'box', 'Archive']].map(([k, i, n]) => `<button data-v="${k}" aria-pressed="${k === view}">${IC(i)} ${n}</button>`).join('')}</div>` : '') + recolor(view === 'dash' ? dash() : view === 'month' ? month() : view === 'week' ? weekly() : view === 'buy' ? buyTab() : view === 'social' ? socTab() : view === 'ruach' ? ruach() : view === 'gym' ? gymTab() : view === 'trade' ? tradeTab() : view === 'biz' ? bizTab() : view === 'cut' ? cnrTab() : view === 'wal' ? walTab() : view === 'events' ? eventsTab() : view === 'road' ? '<div class="title" style="font-size:26px;margin:0 0 12px">Drivecraft</div>' + roadTab() : view === 'law' ? (typeof lawTab === 'function' ? lawTab() : '') : view === 'fs' ? fsTab() : view === 'read' ? reading() : view === 'en' ? enTab() : archive()));
+    setHTML($('#app'), (ACTV.includes(view) ? `<div class="seg actbar" style="margin:0 0 16px;width:max-content;max-width:100%" role="group" aria-label="Activity categories">${[['month', 'cal', 'Month'], ['week', 'target', 'Weekly Activity'], ['buy', 'cart', 'Things to Buy'], ['social', 'chat', 'Social Media'], ['apply', 'note', 'Apply'], ['archive', 'box', 'Archive']].map(([k, i, n]) => `<button data-v="${k}" aria-pressed="${k === view}">${IC(i)} ${n}</button>`).join('')}</div>` : '') + recolor(view === 'dash' ? dash() : view === 'month' ? month() : view === 'week' ? weekly() : view === 'buy' ? buyTab() : view === 'social' ? socTab() : view === 'apply' ? applyTab() : view === 'ruach' ? ruach() : view === 'gym' ? gymTab() : view === 'trade' ? tradeTab() : view === 'biz' ? bizTab() : view === 'cut' ? cnrTab() : view === 'wal' ? walTab() : view === 'events' ? eventsTab() : view === 'road' ? '<div class="title" style="font-size:26px;margin:0 0 12px">Drivecraft</div>' + roadTab() : view === 'law' ? (typeof lawTab === 'function' ? lawTab() : '') : view === 'fs' ? fsTab() : view === 'read' ? reading() : view === 'en' ? enTab() : archive()));
     setHTML($('#themes'), themeMenu());
     window.scrollTo(0, sy);
     {
@@ -6115,6 +6115,68 @@ document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || !e.target.dataset || !e.target.dataset.bye) return;
     const k = e.target.dataset.bye.replace(/"/g, ''), b = document.querySelector('[data-by="' + k + '"],[data-sz="' + k + '"]');
     if (b) { e.preventDefault(); b.click(); }
+});
+
+/* ============================================================
+   Activity: Apply (Job and University)
+   One category bar. Each category counts Day 1, 2, 3... from the first application,
+   lists the chosen day's applications (name, link, type) and graphs them.
+   ============================================================ */
+const APC = [['job', 'Job', ['Online form', 'Email', 'LinkedIn', 'Referral', 'Walk-in', 'Other']], ['uni', 'University', ['Online portal', 'Scholarship', 'Email', 'Visit', 'Other']]];
+let APSEL = 'job', APDAY = {};
+function apS() {
+    if (!isO(S.apply)) S.apply = {};
+    APC.forEach(([k]) => {
+        if (!isO(S.apply[k])) S.apply[k] = {};
+        const c = S.apply[k];
+        if (!Array.isArray(c.items)) c.items = [];
+        c.items = c.items.filter(x => isO(x) && typeof x.id === 'string' && isDateKey(x.date));
+    });
+    return S.apply;
+}
+function apStart(c) { return c.items.length ? c.items.reduce((m, x) => x.date < m ? x.date : m, TODAY) : TODAY; }
+const apDayNo = (c, d) => Math.round((parse(d).getTime() - parse(apStart(c)).getTime()) / 864e5) + 1;
+function apSvg(c, nDays) {
+    const W = 340, H = 200, L = 30, R = 12, T = 16, B = 30, pw = W - L - R, ph = H - T - B, st = apStart(c);
+    const per = [], cum = []; let run = 0;
+    for (let i = 0; i < nDays; i++) { const d = iso(addD(parse(st), i)), n = c.items.filter(x => x.date === d).length; run += n; per.push(n); cum.push(run); }
+    const mx = Math.max(1, run), X = i => nDays < 2 ? L + pw / 2 : L + i / (nDays - 1) * pw, Y = n => T + (mx - n) / mx * ph;
+    const step = Math.max(1, Math.ceil(nDays / 8)), bw = Math.max(3, Math.min(18, pw / nDays * .55));
+    const bars = per.map((n, i) => n ? `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${Y(n).toFixed(1)}" width="${bw.toFixed(1)}" height="${(T + ph - Y(n)).toFixed(1)}" rx="3" style="fill:var(--b);opacity:.28"><title>Day ${i + 1} · ${n} applied</title></rect>` : '').join('');
+    const line = nDays > 1 ? `<polyline fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--b)" points="${cum.map((n, i) => X(i).toFixed(1) + ',' + Y(n).toFixed(1)).join(' ')}"/>` : '';
+    const dots = cum.map((n, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(n).toFixed(1)}" r="3.4" style="fill:var(--b)"><title>Day ${i + 1} · ${n} total</title></circle>`).join('');
+    const xl = cum.map((n, i) => (i % step === 0 || i === nDays - 1) ? `<text x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${i + 1}</text>` : '').join('');
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Applications per day graph"><line x1="${L}" x2="${W - R}" y1="${T + ph}" y2="${T + ph}" stroke="rgba(255,255,255,.2)"/>${bars}${line}${dots}<text x="${L - 5}" y="${T + 4}" text-anchor="end">${mx}</text><text x="${L - 5}" y="${T + ph}" text-anchor="end">0</text>${xl}</svg>`;
+}
+function applyTab() {
+    const A = apS(), meta = APC.find(m => m[0] === APSEL) || APC[0], k = meta[0], c = A[k], noun = k === 'job' ? 'job' : 'university';
+    const dayNow = apDayNo(c, TODAY), sel = (APDAY[k] && isDateKey(APDAY[k]) && APDAY[k] >= apStart(c) && APDAY[k] <= TODAY) ? APDAY[k] : TODAY, selNo = apDayNo(c, sel);
+    const bar = `<div class="seg" style="margin:0 0 14px;width:max-content;max-width:100%" role="group" aria-label="Apply category">${APC.map(([id, n]) => `<button data-ap="cat|${id}" aria-pressed="${id === k}">${n}${A[id].items.length ? ' · ' + A[id].items.length : ''}</button>`).join('')}</div>`;
+    const chips = Array.from({ length: dayNow }, (_, i) => { const d = iso(addD(parse(apStart(c)), i)), n = c.items.filter(x => x.date === d).length, on = d === sel; return `<button class="ib" data-ap="day|${d}" aria-pressed="${on}" style="flex:0 0 auto;padding:6px 12px;${on ? 'border-color:var(--b);color:var(--b)' : ''}">Day ${i + 1}${n ? ' · ' + n : ''}</button>`; }).join('');
+    const top = `<section class="glass"><div class="title">${IC('note')} Day ${dayNow} of applying for ${k === 'job' ? 'jobs' : 'universities'}</div>${bar}<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px" class="scroll" role="group" aria-label="Days">${chips}</div></section>`;
+    const sm = 'font-size:13px;padding:2px 10px;height:34px;min-height:0;width:100%;border-radius:10px';
+    const isT = sel === TODAY;
+    const form = `<section class="glass"><h2>${isT ? 'Today' : dl(sel)} · Day ${selNo}</h2><div style="display:grid;gap:8px"><input id="apN" maxlength="80" placeholder="${k === 'job' ? 'Job name / company' : 'University / program name'}" aria-label="Name" style="${sm}"><input id="apL" type="url" maxlength="500" placeholder="Link" aria-label="Link" style="${sm}"><select id="apT" aria-label="Type of application" style="${sm}">${meta[2].map(t => `<option>${t}</option>`).join('')}</select><button class="go" data-ap="add|${sel}">+ Add ${noun} application</button></div></section>`;
+    const items = c.items.filter(x => x.date === sel);
+    const list = `<section class="glass"><h2>${items.length} applied · Day ${selNo}</h2>${items.length ? `<div style="display:grid;gap:10px">${items.map(x => { const link = socUrl(x.link), key = 'ap|del|' + x.id; return `<div class="xu"><div class="row2"><span><b>${esc(x.name || 'Untitled')}</b><br><small style="color:var(--dim)">${esc(x.type || '')}</small></span><button class="x" data-ap="del|${esc(x.id)}" aria-label="Remove">${XCONF === key ? 'Tap again' : '✕'}</button></div>${link ? `<a class="go" href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:grid;place-items:center;margin-top:8px">Open link ↗</a>` : ''}</div>`; }).join('')}</div>` : '<div class="empty">Nothing added for this day yet.</div>'}</section>`;
+    const total = c.items.length;
+    const graph = `<section class="glass"><div class="title">${IC('note')} ${meta[1]} applications</div><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin-bottom:6px"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--b);margin-right:6px"></i>Total so far · bars = per day</span></div>${total ? apSvg(c, dayNow) : '<div class="empty">Add your first application. The graph fills in day by day.</div>'}<div style="font-size:11.5px;color:var(--dim);text-align:center">Day</div></section>`;
+    return top + graph + form + list;
+}
+document.addEventListener('click', e => {
+    const t = e.target.closest('[data-ap]');
+    if (!t) return;
+    const a = t.dataset.ap.split('|'), A = a[0], g = id => document.getElementById(id), val = id => { const el = g(id); return el ? el.value.trim() : ''; };
+    apS(); const c = S.apply[APSEL];
+    if (A === 'cat') { if (APC.some(m => m[0] === a[1])) APSEL = a[1]; render(); return; }
+    if (A === 'day') { APDAY[APSEL] = a[1]; render(); return; }
+    if (A === 'add') {
+        const nm = cut(val('apN'), 80); if (!nm) { const el = g('apN'); if (el) el.focus(); return; }
+        if (c.items.length >= 5000) return;
+        c.items.push({ id: uid(), date: isDateKey(a[1]) ? a[1] : TODAY, name: nm, link: socUrl(val('apL')), type: cut(val('apT'), 40) });
+        save(); render();
+    }
+    else if (A === 'del') { if (!armX('ap|del|' + a[1])) return render(); c.items = c.items.filter(x => x.id !== a[1]); save(); render(); }
 });
 
 /* ---------- Business: category bar ---------- */
@@ -8332,7 +8394,7 @@ catch (e) {
   function closeDrive(){$('#db-drive-panel').classList.remove('open');$('#db-drive-main').setAttribute('aria-expanded','false')}
   function openSearch(){closeTools();closeDrive();closeLaw();search.classList.add('open');search.setAttribute('aria-hidden','false');$('#db-search-input').value='';renderResults('');setTimeout(()=>$('#db-search-input').focus(),30)}
   function closeSearch(){search.classList.remove('open');search.setAttribute('aria-hidden','true')}
-  const GS_KEYS={habits:['month','Habits'],sched:['week','Weekly Activity'],buy:['buy','Things to Buy'],soc:['social','Social Media'],notes:['dash','Notes'],mood:['dash','Mood'],actual:['dash','Activity'],marks:['dash','Marks'],eng:['dash','Daily log'],water:['dash','Water'],six:['gym','Gym'],gym:['gym','Gym'],gymlog:['gym','Gym'],workouts:['gym','Gym'],meals:['gym','Meals'],wlog:['gym','Weight'],profile:['gym','Profile'],goals:['gym','Goals'],books:['read','Reading'],bible:['read','Bible'],trades:['trade','Trading'],lessons:['trade','Trading course'],lessonOn:['trade','Trading course'],fxStart:['trade','Trading course'],fx:['trade','Trading'],rc:['trade','Risk calculator'],biz:['biz','Business'],fs:['fs','Full Stack'],mb:['fs','Links'],proof:['fs','Links'],arch:['archive','Archive'],dairy:['biz','Dairy','dairy'],cafe:['biz','Coffee house','cafe'],farm:['biz','Farm','farm'],wal:['wal','Wallet'],ru:['ruach','Ruach'],tc:['trade','Trading course']};
+  const GS_KEYS={habits:['month','Habits'],sched:['week','Weekly Activity'],buy:['buy','Things to Buy'],soc:['social','Social Media'],apply:['apply','Apply'],notes:['dash','Notes'],mood:['dash','Mood'],actual:['dash','Activity'],marks:['dash','Marks'],eng:['dash','Daily log'],water:['dash','Water'],six:['gym','Gym'],gym:['gym','Gym'],gymlog:['gym','Gym'],workouts:['gym','Gym'],meals:['gym','Meals'],wlog:['gym','Weight'],profile:['gym','Profile'],goals:['gym','Goals'],books:['read','Reading'],bible:['read','Bible'],trades:['trade','Trading'],lessons:['trade','Trading course'],lessonOn:['trade','Trading course'],fxStart:['trade','Trading course'],fx:['trade','Trading'],rc:['trade','Risk calculator'],biz:['biz','Business'],fs:['fs','Full Stack'],mb:['fs','Links'],proof:['fs','Links'],arch:['archive','Archive'],dairy:['biz','Dairy','dairy'],cafe:['biz','Coffee house','cafe'],farm:['biz','Farm','farm'],wal:['wal','Wallet'],ru:['ruach','Ruach'],tc:['trade','Trading course']};
   const GS_SKIP=/^(id|cow|cid|acct|cur|sel|theme|themeSet|mig|ver|auto|badges|at|st|type)$/, GS_DATE=/^\d{4}-\d\d-\d\d$/, GS_NAME=/^(t|n|name|title|text|note|label|d|desc)$/;
   const gsTerms=q=>String(q).toLowerCase().split(/\s+/).filter(Boolean), gsHas=(t,q)=>{const x=String(t).toLowerCase();return gsTerms(q).every(w=>x.includes(w))};
   function gsData(query){
