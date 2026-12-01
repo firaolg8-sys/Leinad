@@ -8,6 +8,35 @@
 .bkrn{flex:0 0 64px;width:64px;box-sizing:border-box;font:inherit;font-size:17px;font-weight:800;text-align:center;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);padding:5px 4px;letter-spacing:0;text-transform:none}
 .bkl2{display:flex;flex-direction:column;gap:3px}.bkl2>small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .bkrt{display:flex;align-items:center;gap:10px}.bkrt input{flex:1;min-width:0;height:28px;margin:0}
+#goalPop{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#goalPop[hidden]{display:none}
+.gl-card{width:100%;max-width:520px;max-height:86vh;overflow:auto;background:#17141c;color:#f4ecf5;border:1px solid rgba(255,255,255,.14);border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.gl-h{display:flex;align-items:center;justify-content:space-between;font-size:20px}
+.gl-h button,.gl-x{border:0;background:none;color:#a99fb0;font-size:16px;padding:6px}
+.gl-list{display:flex;flex-direction:column;gap:8px}
+.gl-e{margin:6px 0;opacity:.6;font-size:14px}
+.gl-i{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:16px}
+.gl-ck{flex:0 0 28px;width:28px;height:28px;border-radius:9px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#04101f;font-size:16px;font-weight:800;padding:0}
+.gl-i.dn .gl-ck{background:#34c759;border-color:#34c759}
+.gl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.gl-t b{font-size:15px;overflow-wrap:anywhere}.gl-i.dn .gl-t b{text-decoration:line-through;opacity:.6}.gl-t small{font-size:12.5px}
+.gl-add{display:flex;flex-direction:column;gap:10px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
+.gl-add input{width:100%;box-sizing:border-box}
+.gl-fr{display:flex;flex-wrap:wrap;gap:6px}
+.gl-fr button{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:inherit;border-radius:999px;padding:7px 13px;font-size:13px}
+.gl-fr button.on{background:#6fd3ff;border-color:#6fd3ff;color:#04101f;font-weight:700}
+.gl-add .go{border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:700;background:linear-gradient(135deg,#6fd3ff,#4a8cff);color:#04101f}
+.qg-goal{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='46' cy='54' r='36' fill='none' stroke='%23000' stroke-width='7'/%3E%3Ccircle cx='46' cy='54' r='22' fill='none' stroke='%23000' stroke-width='7'/%3E%3Ccircle cx='46' cy='54' r='8' fill='%23000'/%3E%3Cpath d='M46 54L86 14M86 14L94 6M86 14V28M86 14H72' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='46' cy='54' r='36' fill='none' stroke='%23000' stroke-width='7'/%3E%3Ccircle cx='46' cy='54' r='22' fill='none' stroke='%23000' stroke-width='7'/%3E%3Ccircle cx='46' cy='54' r='8' fill='%23000'/%3E%3Cpath d='M46 54L86 14M86 14L94 6M86 14V28M86 14H72' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#db-goals{position:fixed;right:10px;bottom:calc(var(--vb,10px) + 106px);z-index:9998;border:0;border-radius:999px;padding:12px 16px;background:var(--em);color:var(--on);font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer}
+.gl-tabs{display:flex;gap:8px}.gl-tabs button{flex:1;border:1px solid rgba(255,255,255,.2);background:transparent;color:#a99fb0;border-radius:12px;padding:9px;font-size:14px;font-weight:700}.gl-tabs button em{font-style:normal;opacity:.75;margin-left:4px}.gl-tabs button.on{color:#f4ecf5;border-color:#6fd3ff;background:rgba(111,211,255,.16)}
+.gl-new{border:1.5px dashed rgba(255,255,255,.35);background:transparent;color:inherit;border-radius:14px;padding:11px;font-size:15px;font-weight:700}
+.gl-add small{opacity:.65;font-size:13px}
+.gl-i{position:relative;overflow:hidden}
+.gl-stamp{position:absolute;right:38px;top:50%;width:136px;transform:translateY(-50%) rotate(-12deg);pointer-events:none;opacity:.92}
+.gl-i.ach{flex-wrap:wrap}.gl-i.ach .gl-t{flex:1 1 calc(100% - 80px)}.gl-i.ach .gl-stamp{position:static;order:3;flex:0 0 136px;margin:-4px 6px 2px auto;transform:rotate(-9deg);opacity:1}
+.gl-i.just{border-color:#34c759}.gl-i.just .gl-stamp{animation:glslam .45s cubic-bezier(.2,.9,.3,1) both}
+@keyframes glslam{0%{transform:translateY(-50%) rotate(-12deg) scale(2.8);opacity:0}55%{transform:translateY(-50%) rotate(-12deg) scale(.88);opacity:1}78%{transform:translateY(-50%) rotate(-12deg) scale(1.05)}100%{transform:translateY(-50%) rotate(-12deg) scale(1);opacity:.92}}
+.gl-ck.on{background:#34c759;border-color:#34c759}
+.gl-ab{margin-left:auto;display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}.gl-ab button{border:0;background:none;color:#a99fb0;font-size:16px;padding:4px}
 .bkcat::-webkit-scrollbar{display:none}
 .bkcat button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap}
 .bkcat button em{font-style:normal;font-size:12px;opacity:.75}
@@ -5274,6 +5303,10 @@ document.addEventListener('click', ev => {
         S.actual[anchor] = (S.actual[anchor] || []).filter(a => a.id !== D.da2);
         save();
     }
+    else if (D.goals) {
+        goalsPop();
+        return;
+    }
     else if (D.bcat) {
         BKCAT = D.bcat;
     }
@@ -7282,6 +7315,78 @@ function b2bGo() {
 }
 
 /* Day off: write why a habit was skipped today. The reason shows inside that habit's box in the Month grid. */
+/* Goals: S.lgoals = [{id, t, fr, start, due, done, doneOn}]. Active tab, Achieved tab, cracked ACHIEVED stamp. */
+let GFR = '1m', GTAB = 'a', GADD = false, GJUST = null;
+const GFRS = [['1w', '1 week'], ['1m', '1 month'], ['3m', '3 months'], ['6m', '6 months'], ['1y', '1 year'], ['c', 'Pick date']];
+function gIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function gDue(f) { const d = new Date(TODAY + 'T00:00:00'); if (f === '1w') d.setDate(d.getDate() + 7); else if (f === '1m') d.setMonth(d.getMonth() + 1); else if (f === '3m') d.setMonth(d.getMonth() + 3); else if (f === '6m') d.setMonth(d.getMonth() + 6); else if (f === '1y') d.setFullYear(d.getFullYear() + 1); return gIso(d); }
+function gDays(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5); }
+function gFmt(d) { return new Date(d + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+function gN(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+function gLeft(g) {
+    const d = gDays(TODAY, g.due), fr = g.fr ? g.fr + ' \u00b7 ' : '';
+    if (d < 0) return [fr + 'due ' + gFmt(g.due) + ' \u00b7 ' + gN(-d, 'day') + ' overdue', '#ff4d4f'];
+    if (d === 0) return [fr + 'due today', '#ff9f0a'];
+    return [fr + 'due ' + gFmt(g.due) + ' \u00b7 ' + gN(d, 'day') + ' left', d <= 7 ? '#ff9f0a' : '#34c759'];
+}
+function gTook(g) {
+    if (!g.doneOn) return ['Achieved', '#34c759'];
+    if (!g.start) return ['Achieved ' + gFmt(g.doneOn), '#34c759'];
+    const took = Math.max(0, gDays(g.start, g.doneOn)), plan = Math.max(0, gDays(g.start, g.due));
+    return ['Achieved ' + gFmt(g.doneOn) + ' \u00b7 took ' + gN(took, 'day') + ' (planned ' + gN(plan, 'day') + ')', took <= plan ? '#34c759' : '#ff9f0a'];
+}
+/* The cracked ACHIEVED stamp: a worn-out rubber stamp with cracks across it. */
+const GSTAMP = '<svg class="gl-stamp" viewBox="0 0 220 80" aria-hidden="true"><defs><filter id="glck" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.9" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs><g filter="url(#glck)"><rect x="6" y="6" width="208" height="68" rx="10" fill="none" stroke="#34c759" stroke-width="6"/><text x="110" y="53" text-anchor="middle" style="font-size:37px;font-weight:900;letter-spacing:3px" fill="#34c759" font-family="Impact,\'Arial Black\',sans-serif" letter-spacing="3">ACHIEVED</text></g><path d="M38 4L50 24L42 38L58 76M152 4L140 30L158 46L148 76M98 18L112 36L103 52L116 66" fill="none" stroke="#17141c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function goalsPop() {
+    let o = document.getElementById('goalPop');
+    if (!o) {
+        o = document.createElement('div'); o.id = 'goalPop'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); document.body.appendChild(o);
+        o.onclick = e => {
+            e.stopPropagation();
+            const b = e.target.closest('button');
+            if (e.target === o || (b && b.dataset.g === 'x')) { o.hidden = true; return; }
+            if (!b) return;
+            const a = b.dataset.g; S.lgoals = S.lgoals || [];
+            const gg = b.dataset.gid && S.lgoals.find(x => x.id === b.dataset.gid);
+            if (a === 'tab') { GTAB = b.dataset.gt; goalsDraw(o); return; }
+            if (a === 'new') { GADD = !GADD; GTAB = 'a'; goalsDraw(o); if (GADD) o.querySelector('#glT').focus(); return; }
+            if (a === 'fr') { GFR = b.dataset.f; goalsDraw(o); return; }
+            if (a === 'tg' && gg) {
+                gg.done = true; gg.doneOn = TODAY; save(); GJUST = gg.id; goalsDraw(o);
+                try { navigator.vibrate && navigator.vibrate(30); } catch (_) { }
+                setTimeout(() => { GJUST = null; if (!o.hidden) goalsDraw(o); }, 1700); return;
+            }
+            if (a === 'un' && gg) { gg.done = false; delete gg.doneOn; save(); goalsDraw(o); return; }
+            if (a === 'del' && gg) { S.lgoals = S.lgoals.filter(x => x.id !== gg.id); save(); goalsDraw(o); return; }
+            if (a === 'add') {
+                const ti = o.querySelector('#glT'), di = o.querySelector('#glD'), t = ti.value.trim();
+                if (!t) { ti.focus(); return; }
+                const due = GFR === 'c' ? ((di && di.value) || '') : gDue(GFR);
+                if (!due) { if (di) di.focus(); return; }
+                S.lgoals.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: t.slice(0, 80), fr: GFR === 'c' ? 'Custom date' : GFRS.find(f => f[0] === GFR)[1], start: TODAY, due, done: false });
+                save(); GADD = false; goalsDraw(o);
+            }
+        };
+        o.onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'glT') { e.preventDefault(); o.querySelector('[data-g=add]').click(); } };
+    }
+    o.hidden = false; goalsDraw(o);
+}
+function goalsDraw(o) {
+    const keep = (o.querySelector('#glT') || {}).value || '', kd = (o.querySelector('#glD') || {}).value || '', all = S.lgoals || [];
+    const act = all.filter(g => !g.done || g.id === GJUST).sort((x, y) => x.due < y.due ? -1 : x.due > y.due ? 1 : 0);
+    const ach = all.filter(g => g.done && g.id !== GJUST).sort((x, y) => (x.doneOn || '') < (y.doneOn || '') ? 1 : -1);
+    const nA = all.filter(g => !g.done).length, nD = all.filter(g => g.done).length;
+    const tabs = `<div class="gl-tabs" role="tablist"><button role="tab" aria-selected="${GTAB === 'a'}" data-g="tab" data-gt="a" class="${GTAB === 'a' ? 'on' : ''}">Active <em>${nA}</em></button><button role="tab" aria-selected="${GTAB === 'd'}" data-g="tab" data-gt="d" class="${GTAB === 'd' ? 'on' : ''}">Achieved <em>${nD}</em></button></div>`;
+    let body = '';
+    if (GTAB === 'a') {
+        body = `<button class="gl-new" data-g="new">${GADD ? '\u2715 Cancel' : '\uff0b Add goal'}</button>`;
+        if (GADD) body += `<div class="gl-add"><input id="glT" maxlength="80" placeholder="What is the goal?" aria-label="New goal" value="${esc(keep)}"><small>How long will it take?</small><div class="gl-fr">${GFRS.map(f => `<button data-g="fr" data-f="${f[0]}" class="${GFR === f[0] ? 'on' : ''}">${f[1]}</button>`).join('')}</div>${GFR === 'c' ? `<input type="date" id="glD" min="${TODAY}" value="${kd}" aria-label="Goal date">` : ''}<button class="go" data-g="add">Save goal</button></div>`;
+        body += `<div class="gl-list">${act.length ? act.map(g => { const l = gLeft(g), j = g.id === GJUST; return `<div class="gl-i${j ? ' just' : ''}"><button class="gl-ck${j ? ' on' : ''}" data-g="tg" data-gid="${g.id}" aria-label="Mark achieved">${j ? '\u2713' : ''}</button><div class="gl-t"><b>${esc(g.t)}</b><small style="color:${l[1]}">${esc(l[0])}</small></div>${j ? GSTAMP : `<button class="gl-x" data-g="del" data-gid="${g.id}" aria-label="Delete goal">\u2715</button>`}</div>`; }).join('') : (GADD ? '' : '<p class="gl-e">No active goals. Tap \uff0b Add goal to start one.</p>')}</div>`;
+    } else {
+        body = `<div class="gl-list">${ach.length ? ach.map(g => { const l = gTook(g); return `<div class="gl-i ach">${GSTAMP}<div class="gl-t"><b>${esc(g.t)}</b><small style="color:${l[1]}">${esc(l[0])}</small></div><div class="gl-ab"><button data-g="un" data-gid="${g.id}" aria-label="Move back to active">\u21ba</button><button data-g="del" data-gid="${g.id}" aria-label="Delete goal">\u2715</button></div></div>`; }).join('') : '<p class="gl-e">Nothing achieved yet. Finish a goal and it lands here with a stamp.</p>'}</div>`;
+    }
+    o.innerHTML = `<div class="gl-card"><div class="gl-h"><b>\ud83c\udfaf Goals</b><button data-g="x" aria-label="Close">\u2715</button></div>${tabs}${body}</div>`;
+}
 function ofr(ds) { const o = offFor(ds); return o ? o.reason : (S.offDay || {})[ds]; }
 function offRow(ds) { const r = ofr(ds); return `<div class="offrow"><button data-offday="${ds}" class="${r ? 'on' : ''}">${r ? '⊘ Day off due to ' + esc(r) + ' · ✎' : '⊘ Day off? Write the reason'}</button></div>`; }
 function offPop(ds) {
@@ -9532,10 +9637,11 @@ try{apply()}catch(e){}
 /* Zoom-proof bottom bar: the navigator and the Tools button live in one box that follows the visible screen, so pinch-zoom never moves them. */
 (function () {
     try {
+        var gb0 = document.createElement('button'); gb0.id = 'db-goals'; gb0.type = 'button'; gb0.dataset.goals = '1'; gb0.textContent = '🎯 Goals'; document.body.appendChild(gb0);
         var vv = window.visualViewport; if (!vv || !document.body) return;
-        var IDS = ['views', 'nvb', 'nvh', 'nv', 'db-tools'], ST = { on: false, k: 1, dx: 0, dy: 0, H: 0 };
+        var IDS = ['views', 'nvb', 'nvh', 'nv', 'db-tools', 'db-goals'], ST = { on: false, k: 1, dx: 0, dy: 0, H: 0 };
         var st = document.createElement('style');
-        st.textContent = '#dbAnchor{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9998;transform-origin:0 100%}#dbAnchor>#views,#dbAnchor>#db-tools{pointer-events:auto}';
+        st.textContent = '#dbAnchor{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9998;transform-origin:0 100%}#dbAnchor>#views,#dbAnchor>#db-tools,#dbAnchor>#db-goals{pointer-events:auto}';
         document.head.appendChild(st);
         var box = document.createElement('div'); box.id = 'dbAnchor'; document.body.appendChild(box);
         function sweep() { IDS.forEach(function (id) { var e = document.getElementById(id); if (e && e.parentNode !== box) box.appendChild(e); }); }
