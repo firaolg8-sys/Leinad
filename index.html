@@ -1,88 +1,6 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
-.offrow{margin:0 0 10px}
-.offrow button{width:100%;text-align:left;border:1.5px dashed var(--em);background:transparent;color:var(--ink);border-radius:12px;padding:9px 12px;font-weight:700;font-size:13.5px}
-.offrow button.on{border-style:solid;background:color-mix(in srgb,var(--em) 20%,transparent)}
-.bkcat{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:-4px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.bkr{flex:0 0 auto;border:0;background:none;color:var(--rc,var(--ink));padding:0 4px;font-weight:800;font-size:18px;letter-spacing:0;text-transform:none;white-space:nowrap}
-.bkr b{font-weight:800}.bkr em,.bkd10{font-style:normal;font-weight:800;color:#34c759}
-.bkrn{flex:0 0 64px;width:64px;box-sizing:border-box;font:inherit;font-size:17px;font-weight:800;text-align:center;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);padding:5px 4px;letter-spacing:0;text-transform:none}
-.bkl2{display:flex;flex-direction:column;gap:3px}.bkl2>small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-.bkrt{display:flex;align-items:center;gap:10px}.bkrt input{flex:1;min-width:0;height:28px;margin:0}
-#goalPop{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#goalPop[hidden]{display:none}
-.gl-card{width:100%;max-width:520px;max-height:86vh;overflow:auto;background:#17141c;color:#f4ecf5;border:1px solid rgba(255,255,255,.14);border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
-.gl-h{display:flex;align-items:center;justify-content:space-between;font-size:20px}
-.gl-h button,.gl-x{border:0;background:none;color:#a99fb0;font-size:16px;padding:6px}
-.gl-list{display:flex;flex-direction:column;gap:8px}
-.gl-e{margin:6px 0;opacity:.6;font-size:14px}
-.gl-i{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:16px}
-.gl-ck{flex:0 0 28px;width:28px;height:28px;border-radius:9px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#04101f;font-size:16px;font-weight:800;padding:0}
-.gl-i.dn .gl-ck{background:#34c759;border-color:#34c759}
-.gl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.gl-t b{font-size:15px;overflow-wrap:anywhere}.gl-i.dn .gl-t b{text-decoration:line-through;opacity:.6}.gl-t small{font-size:12.5px}
-.gl-add{display:flex;flex-direction:column;gap:10px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
-.gl-add input{width:100%;box-sizing:border-box}
-.gl-fr{display:flex;flex-wrap:wrap;gap:6px}
-.gl-fr button{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:inherit;border-radius:999px;padding:7px 13px;font-size:13px}
-.gl-fr button.on{background:#6fd3ff;border-color:#6fd3ff;color:#04101f;font-weight:700}
-.gl-add .go{border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:700;background:linear-gradient(135deg,#6fd3ff,#4a8cff);color:#04101f}
-.qg-goal{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='46' cy='54' r='36' fill='none' stroke='%23000' stroke-width='7'/%3E%3Ccircle cx='46' cy='54' r='22' fill='none' stroke='%23000' stroke-width='7'/%3E%3Ccircle cx='46' cy='54' r='8' fill='%23000'/%3E%3Cpath d='M46 54L86 14M86 14L94 6M86 14V28M86 14H72' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='46' cy='54' r='36' fill='none' stroke='%23000' stroke-width='7'/%3E%3Ccircle cx='46' cy='54' r='22' fill='none' stroke='%23000' stroke-width='7'/%3E%3Ccircle cx='46' cy='54' r='8' fill='%23000'/%3E%3Cpath d='M46 54L86 14M86 14L94 6M86 14V28M86 14H72' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-#db-goals{position:fixed;right:10px;bottom:calc(var(--vb,10px) + 106px);z-index:9998;border:0;border-radius:999px;padding:12px 16px;background:var(--em);color:var(--on);font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer}
-.gl-tabs{display:flex;gap:8px}.gl-tabs button{flex:1;border:1px solid rgba(255,255,255,.2);background:transparent;color:#a99fb0;border-radius:12px;padding:9px;font-size:14px;font-weight:700}.gl-tabs button em{font-style:normal;opacity:.75;margin-left:4px}.gl-tabs button.on{color:#f4ecf5;border-color:#6fd3ff;background:rgba(111,211,255,.16)}
-.gl-new{border:1.5px dashed rgba(255,255,255,.35);background:transparent;color:inherit;border-radius:14px;padding:11px;font-size:15px;font-weight:700}
-.gl-add small{opacity:.65;font-size:13px}
-.gl-i{position:relative;overflow:hidden}
-.gl-stamp{position:absolute;right:38px;top:50%;width:136px;transform:translateY(-50%) rotate(-12deg);pointer-events:none;opacity:.92}
-.gl-i.ach{flex-wrap:wrap}.gl-i.ach .gl-t{flex:1 1 calc(100% - 80px)}.gl-i.ach .gl-stamp{position:static;order:3;flex:0 0 136px;margin:-4px 6px 2px auto;transform:rotate(-9deg);opacity:1}
-.gl-i.just{border-color:#34c759}.gl-i.just .gl-stamp{animation:glslam .45s cubic-bezier(.2,.9,.3,1) both}
-@keyframes glslam{0%{transform:translateY(-50%) rotate(-12deg) scale(2.8);opacity:0}55%{transform:translateY(-50%) rotate(-12deg) scale(.88);opacity:1}78%{transform:translateY(-50%) rotate(-12deg) scale(1.05)}100%{transform:translateY(-50%) rotate(-12deg) scale(1);opacity:.92}}
-.gl-ck.on{background:#34c759;border-color:#34c759}
-.gl-ab{margin-left:auto;display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}.gl-ab button{border:0;background:none;color:#a99fb0;font-size:16px;padding:4px}
-.bkcat::-webkit-scrollbar{display:none}
-.bkcat button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap}
-.bkcat button em{font-style:normal;font-size:12px;opacity:.75}
-.bkcat button.on{color:var(--ink);border-color:var(--em);background:color-mix(in srgb,var(--em) 22%,transparent)}
-.bkd h2{margin:0 0 12px}
-.bkc{padding:8px 10px;margin-bottom:10px;border:1px solid var(--line);border-radius:16px}
-.bkh{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;color:var(--ink);text-align:left}
-.bkth{width:36px;height:50px;border-radius:8px;object-fit:cover;flex:0 0 36px}
-.bkph{display:grid;place-items:center;border:1.5px dashed var(--em);color:var(--em);font-size:20px}
-.bkt{flex:1;min-width:0;display:flex;flex-direction:column}.bkt b{font-size:15px}.bkt small{color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bkh i{font-style:normal;color:var(--dim)}
-.bkbody{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
-.bkadd{display:flex;gap:6px}.bkadd input{flex:1;min-width:0}
-.bkk,.bka{border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--dim);padding:0 10px;font-size:13px;font-weight:700;flex:0 0 auto;letter-spacing:0;text-transform:none}
-.bkk.main{color:var(--ink);border-color:var(--em);background:color-mix(in srgb,var(--em) 20%,transparent)}
-.bka{background:var(--em);color:var(--on,#000);border:0;width:38px;font-size:20px;padding:0}
-.bkg{margin-top:2px}.bkg small{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-.bkp{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;font-size:13px;border:1px solid var(--line);color:var(--ink);letter-spacing:0;text-transform:none}
-.pill.m{border-color:var(--em);background:color-mix(in srgb,var(--em) 18%,transparent)}
-.pill button{border:0;background:none;color:var(--dim);padding:0 2px;font-size:11px}
-.bkcov{position:relative;flex:0 0 72px;height:100px;border:2px dashed var(--em);border-radius:12px;display:grid;place-items:center;overflow:hidden;color:var(--em);font-size:38px;font-weight:300;background:color-mix(in srgb,var(--em) 8%,transparent)}
-.bkcov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.bkcov input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
-.bkcov .bkx{position:absolute;top:4px;right:4px;z-index:2;width:22px;height:22px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;line-height:22px}
-.bkf2{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
-.bkf2>b{font-size:16px;color:var(--ink)}
-.bkl{display:flex;flex-direction:column;gap:3px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-.bkl input,.bkl textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:7px 10px;resize:vertical}
-.offv{position:relative;padding:0;min-width:46px}
-.cbv{position:absolute;inset:3px 2px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;border:1.5px solid var(--em);border-radius:12px;background:rgba(255,180,84,.16);background:color-mix(in srgb,var(--em) 20%,transparent);color:var(--ink);font-size:12px;font-weight:700;letter-spacing:.04em;overflow:hidden;padding:4px 2px;text-align:center}
-.offh{display:block;margin:3px auto 0;width:22px;height:22px;line-height:22px}
-.offb{width:18px;height:18px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#ffd27a;font-size:11px;line-height:18px;padding:0;cursor:pointer}
-.cb.cbo{width:46px;min-height:36px;height:auto;padding:2px;border-color:#ffb454;background:rgba(255,180,84,.16);color:#ffd9a0;font-size:9px;line-height:1.1;font-weight:700;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
-#offPop{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#offPop[hidden]{display:none}
-.op-card{width:100%;max-width:340px;background:#1a1420;border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:20px;color:#f4ecf5;display:flex;flex-direction:column;gap:10px}
-.op-card p{margin:0;opacity:.7;font-size:14px}
-.op-chips{display:flex;flex-wrap:wrap;gap:6px}
-.op-chips button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;border-radius:999px;padding:6px 12px;font-size:13px}
-.op-card input{width:100%;box-sizing:border-box}
-.op-act{display:flex;gap:8px;justify-content:flex-end}
-.op-act button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:9px 16px;font-size:14px}
-.op-act .go{background:linear-gradient(135deg,#6fd3ff,#4a8cff);color:#04101f;border:0;font-weight:700}
-</style></head><body>
-<!doctype html><html><head><meta charset=utf8><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap" rel="stylesheet"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.day{position:relative}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}@media (hover:none) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap" rel="stylesheet"><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.day{position:relative}
 .doff-sw{position:absolute;top:2px;right:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px;font:600 12px Manrope,sans-serif;color:var(--dim);cursor:pointer;z-index:2}
 .doff-sw i{width:38px;height:22px;border-radius:12px;background:rgba(120,110,95,.35);position:relative;transition:.2s}
 .doff-sw i:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
@@ -6891,12 +6809,82 @@ document.addEventListener('change', e => {
     c.innerHTML = L.map(x => `<option>${esc(x)}</option>`).join('');
     c.style.display = L.length ? '' : 'none';
 }, true);
+/* Reason filter for the Income and Expenses lists: pick a business (e.g. Poultry) or a category (Poultry · Layers) and only those entries and their total show. */
+let WRF = { inc: '', exp: '' };
+const WBIZ = ['Poultry', 'Farming', 'Dairy', 'Coffee house'];
+function wRmap() { let crops = []; try { crops = farm().crops.filter(c => !c.arch).map(c => c.name); } catch (e) { } return { 'Poultry': ['Layers', 'Broilers', 'Hatchers', 'Food production', 'Store'], 'Farming': ['General'].concat(crops), 'Dairy': [], 'Coffee house': [] }; }
+function wReason(r) {
+    if (r.rb) return { b: r.rb, c: r.rc || '' };
+    const p = String(r.note || '').split(' · ').map(x => x.trim()), mp = wRmap();
+    if (WBIZ.includes(p[0])) return { b: p[0], c: (mp[p[0]] || []).includes(p[1]) ? p[1] : '' };
+    return { b: '', c: '' };
+}
+function wRMatch(r, f) {
+    if (!f) return true; const x = wReason(r);
+    if (f === '~') return !x.b;
+    const q = f.split('|'); return q.length > 1 ? x.b === q[0] && x.c === q[1] : x.b === q[0];
+}
+function wRFilter(list, kind, f) {
+    const cats = {}; list.forEach(r => { const x = wReason(r); if (x.b && x.c) (cats[x.b] = cats[x.b] || new Set()).add(x.c); });
+    let o = `<option value="">All reasons</option><option value="~"${f === '~' ? ' selected' : ''}>${kind === 'inc' ? 'No business (trading / other)' : 'Personal / other'}</option>`;
+    WBIZ.forEach(bz => { o += `<option value="${esc(bz)}"${f === bz ? ' selected' : ''}>${esc(bz)}</option>`; (cats[bz] ? Array.from(cats[bz]).sort() : []).forEach(c => { const v = bz + '|' + c; o += `<option value="${esc(v)}"${f === v ? ' selected' : ''}>${esc(bz)} · ${esc(c)}</option>`; }); });
+    return `<div class="ef" style="margin-bottom:10px"><select id="wRf" data-rf="${kind}" aria-label="Show by reason">${o}</select></div>`;
+}
+document.addEventListener('change', e => {
+    const t = e.target; if (!t || t.id !== 'wRf') return; const k = t.dataset.rf === 'exp' ? 'exp' : 'inc';
+    WRF[k] = t.value; ACCO['w-list-' + k] = true; keepScroll(render);
+});
 function wEntryTable(W, kind, nm) {
     const cls = kind === 'inc' ? 'pos' : 'neg', title = kind === 'inc' ? 'Income' : 'Expenses', d = W.disp, cu = id => (W.accts.find(z => z.id === id) || {}).cur || 'ETB';
-    const rows = W[kind].slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(r => `<tr><td class="l"><b>${esc(r.date)}</b></td><td class="l">${nm(r.acct)}${r.src || r.note ? `<small>${[r.src, r.note].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</td><td class="${cls}">${wc(NF(r.amt), r.cur || cu(r.acct))}</td><td class="c"><button class="x" data-x="wrd|${kind}|${esc(r.id)}" aria-label="Remove entry">${XCONF === 'wrd|' + kind + '|' + r.id ? 'Sure?' : '✕'}</button></td></tr>`).join('');
-    if (!rows) return dd('w-list-' + kind, title, '<div class="empty">Nothing yet.</div>');
-    return dd('w-list-' + kind, title, wTable('<th class="l">Date</th><th class="l">Account</th><th>Amount</th><th></th>', rows, `<td class="l" colspan="2">Total in ${d}</td><td class="${cls}">${wc(sumBy(W[kind], r => wconv(NF(r.amt), r.cur || cu(r.acct), d)), d)}</td><td></td>`));
+    let f = WRF[kind] || ''; const all = W[kind], bar = wRFilter(all, kind, f);
+    if (f && !Array.from(bar.matchAll(/<option value="([^"]*)"/g)).some(m => m[1] === f.replace(/&/g, '&amp;'))) { f = WRF[kind] = ''; }
+    const list = all.filter(r => wRMatch(r, f)), lab = f ? (f === '~' ? (kind === 'inc' ? 'No business' : 'Personal / other') : f.split('|').join(' · ')) : '';
+    const rows = list.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(r => `<tr data-wed="${kind}|${esc(r.id)}" style="cursor:pointer"><td class="l"><b>${esc(r.date)}</b></td><td class="l">${nm(r.acct)}${r.src || r.note ? `<small>${[r.src, r.note].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</td><td class="${cls}">${wc(NF(r.amt), r.cur || cu(r.acct))}</td><td class="c"><button class="x" data-x="wrd|${kind}|${esc(r.id)}" aria-label="Remove entry">${XCONF === 'wrd|' + kind + '|' + r.id ? 'Sure?' : '✕'}</button></td></tr>`).join('');
+    const extra = f ? ` <small style="font-weight:400;opacity:.7">· ${esc(lab)}</small>` : '';
+    if (!all.length) return dd('w-list-' + kind, title, '<div class="empty">Nothing yet.</div>');
+    if (!rows) return dd('w-list-' + kind, title, bar + `<div class="empty">Nothing for ${esc(lab)}. Total: ${wc(0, d)}</div>`, extra);
+    return dd('w-list-' + kind, title, bar + wTable('<th class="l">Date</th><th class="l">Account</th><th>Amount</th><th></th>', rows, `<td class="l" colspan="2">Total${f ? ' · ' + esc(lab) : ''} in ${d}<small style="display:block;font-weight:400">${list.length} ${list.length === 1 ? 'entry' : 'entries'}</small></td><td class="${cls}">${wc(sumBy(list, r => wconv(NF(r.amt), r.cur || cu(r.acct), d)), d)}</td><td></td>`), extra);
 }
+/* Tap an income or expense row to change anything about it: date, account, money, currency, reason, note (and where income came from). */
+function wEditOpen(kind, id) {
+    const W = wal(), r = W[kind].find(z => z.id === id); if (!r) return; wEditClose();
+    const x = wReason(r), rs0 = [x.b, x.c].filter(Boolean).join(' · '); let un = String(r.note || ''); if (rs0 && un.indexOf(rs0) === 0) un = un.slice(rs0.length).replace(/^ · /, '');
+    const mp = wRmap(), cur = r.cur || (W.accts.find(a => a.id === r.acct) || {}).cur || 'ETB', cats = mp[x.b] || [];
+    const bo = `<option value="">${kind === 'inc' ? 'No business' : 'Personal / other'}</option>` + WBIZ.map(b => `<option${b === x.b ? ' selected' : ''}>${esc(b)}</option>`).join('');
+    const co = cats.map(c => `<option${c === x.c ? ' selected' : ''}>${esc(c)}</option>`).join('');
+    const el = document.createElement('div'); el.id = 'wemd'; el.dataset.k = kind; el.dataset.i = id; el.dataset.rmap = JSON.stringify(mp);
+    el.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto');
+    el.innerHTML = `<section class="glass" style="width:100%;max-width:460px;margin:auto;max-height:92vh;overflow:auto"><div class="wst-h">Change ${kind === 'inc' ? 'income' : 'expense'}</div><div class="ef" style="margin-top:12px"><input type="date" id="weD" value="${esc(String(r.date))}" aria-label="Date"><select id="weA" aria-label="Account">${W.accts.map(a => `<option value="${esc(a.id)}"${a.id === r.acct ? ' selected' : ''}>${esc(a.name)} · ${esc(a.cur)}</option>`).join('')}</select><input id="weM" type="number" min="0" step="any" value="${NF(r.amt)}" placeholder="Amount" aria-label="Amount"><select id="weC" aria-label="Currency">${CURS.map(c => `<option${c === cur ? ' selected' : ''}>${c}</option>`).join('')}</select>${kind === 'inc' ? `<select id="weS" aria-label="Where from">${['Business', 'Trading', 'Other'].map(v => `<option${v === (r.src || 'Other') ? ' selected' : ''}>${v}</option>`).join('')}</select>` : ''}<input id="weN" maxlength="80" value="${esc(un)}" placeholder="Note" aria-label="Note"></div><div class="ef"><select id="weB" aria-label="Reason">${bo}</select><select id="weK" aria-label="Category" style="${cats.length ? '' : 'display:none'}">${co}</select></div>${r.biz ? '<div class="empty" style="padding:0 0 8px">This entry came from a business page. Changing the money here does not change that business record.</div>' : ''}<div class="ef" style="margin-bottom:0"><button class="go" id="weSave" type="button">Save</button><button class="go" id="weCancel" type="button" style="opacity:.75">Cancel</button></div><div id="weErr" class="empty" style="padding:8px 0 0;display:none"></div></section>`;
+    document.body.appendChild(el);
+}
+function wEditClose() { const e = document.getElementById('wemd'); if (e) e.remove(); }
+function wEditSave() {
+    const el = document.getElementById('wemd'); if (!el) return; const kind = el.dataset.k, W = wal(), r = W[kind].find(z => z.id === el.dataset.i); if (!r) { wEditClose(); return; }
+    const v = id => (document.getElementById(id) || {}).value || '', err = m => { const e = document.getElementById('weErr'); e.textContent = m; e.style.display = ''; };
+    const amt = parseFloat(v('weM')), ac = W.accts.find(a => a.id === v('weA')), cur = CURS.includes(v('weC')) ? v('weC') : (ac ? ac.cur : 'ETB');
+    if (!ac) return err('Choose an account.'); if (!(amt > 0) || !Number.isFinite(amt)) return err('Enter the amount.');
+    if (kind === 'exp') {
+        let have = acctBal(ac).bal; if (r.acct === ac.id) have += wconv(NF(r.amt), r.cur || ac.cur, ac.cur);
+        if (wconv(amt, cur, ac.cur) > have + 1e-9) return err(ac.name + ' has ' + wc(Math.max(0, have), ac.cur) + ' of available money, so this change was not saved.');
+    }
+    const rb = v('weB'), rc = rb ? v('weK') : '', rs = [rb, rc].filter(Boolean).join(' · ');
+    r.date = isDateKey(v('weD')) ? v('weD') : r.date; r.acct = ac.id; r.cur = cur; r.amt = Math.min(amt, 1e12);
+    r.note = cut([rs, v('weN').trim()].filter(Boolean).join(' · '), 100);
+    if (rb) { r.rb = rb; if (rc) r.rc = rc; else delete r.rc; } else { delete r.rb; delete r.rc; }
+    if (kind === 'inc') r.src = ['Business', 'Trading', 'Other'].includes(v('weS')) ? v('weS') : 'Other';
+    save(); wEditClose(); keepScroll(render);
+}
+document.addEventListener('click', e => {
+    const t = e.target; if (!t || !t.closest) return;
+    if (t.closest('#weSave')) { wEditSave(); return; }
+    if (t.closest('#weCancel') || t.id === 'wemd') { wEditClose(); return; }
+    const tr = t.closest('tr[data-wed]'); if (tr && !t.closest('button')) { const p = tr.dataset.wed.split('|'); wEditOpen(p[0], p.slice(1).join('|')); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') wEditClose(); });
+document.addEventListener('change', e => {
+    const b = e.target; if (!b || b.id !== 'weB') return; const m = JSON.parse(document.getElementById('wemd').dataset.rmap || '{}'), L = m[b.value] || [], c = document.getElementById('weK');
+    c.innerHTML = L.map(x => `<option>${esc(x)}</option>`).join(''); c.style.display = L.length ? '' : 'none';
+});
 function wDebtTable(W, nm) {
     const d = W.disp, cu = id => (W.accts.find(z => z.id === id) || {}).cur || 'ETB';
     const rows = W.debt.slice().sort((a, b) => (a.paid ? 1 : 0) - (b.paid ? 1 : 0) || String(b.date).localeCompare(String(a.date))).map(r => `<tr><td class="l"><b>${esc(r.from)}</b><small style="white-space:normal">${esc(r.date)} · ${esc(r.how)} · ${nm(r.acct)}${r.due ? ' · due ' + esc(r.due) : ''}${r.note ? ' · ' + esc(r.note) : ''}</small>${(k => k.total > k.p ? '<small style="display:block;white-space:normal;max-width:190px">Amount ' + wn(k.p) + (k.fac ? ' + fee ' + wn(k.fac) : '') + (k.day ? ' + daily ' + wn(k.day) + ' (' + k.days + 'd)' : '') + (k.pen ? ' + penalty ' + wn(k.pen) + ' (' + k.late + 'd late)' : '') + '</small>' : '')(debtCalc(r))}</td><td class="${r.paid ? '' : 'dbt'}">${wc(debtCalc(r).total, r.cur || cu(r.acct))}</td><td class="c" style="white-space:nowrap"><button class="${r.paid ? 'ib' : 'go'}" data-x="wdpay|${esc(r.id)}" aria-label="${r.paid ? 'Mark as not paid back' : 'Mark as paid back'}">${r.paid ? 'Paid ✓' : 'Pay back'}</button><button class="x" data-x="wrd|debt|${esc(r.id)}" aria-label="Remove debt">${XCONF === 'wrd|debt|' + r.id ? 'Sure?' : '✕'}</button></td></tr>`).join('');
@@ -8259,6 +8247,46 @@ try {
             const W = wal();
             const acc = n => { let a = W.accts.find(x => String(x.name).trim().toLowerCase() === n.toLowerCase()); if (!a) { a = { id: uid(), name: n, cur: 'ETB', init: 0 }; W.accts.push(a); } return a.id; };
             [['2026-11-25', 'CBE2', 'CBE1', 25000], ['2026-11-25', 'CBE1', 'Telebirr', 1040]].forEach(([date, f, t, amt]) => {
+                const from = acc(f), to = acc(t);
+                if (!W.tr.some(x => x.date === date && x.from === from && x.to === to && x.amt === amt)) W.tr.push({ id: uid(), date, from, to, cur: 'ETB', amt, gcur: 'ETB', got: amt, note: '' });
+            });
+        } catch (e) { }
+    }
+    if (!S.mig.fill4) {
+        S.mig.fill4 = 1;
+        /* Wallet entries of 23 Nov to 4 Dec 2026 (Expenses, Income, Debt and Bank to bank transfers lists). Anything already there is skipped. */
+        try {
+            const W = wal(), near = (a, b) => Math.abs((+a || 0) - (+b || 0)) < 0.005;
+            const acc = n => { let a = W.accts.find(x => String(x.name).trim().toLowerCase() === n.toLowerCase()); if (!a) { a = { id: uid(), name: n, cur: 'ETB', init: 0 }; W.accts.push(a); } return a.id; };
+            /* Expenses: date, account, amount, note */
+            [['2026-11-25', 'CBE1', 30.61, 'Trans'], ['2026-11-25', 'CBE1', 50.61, 'Melbet'], ['2026-11-25', 'CBE1', 700.61, 'Noodles'],
+             ['2026-11-23', 'Telebirr', 375.33, 'Due to overdue'],
+             ['2026-11-26', 'CBE1', 30.61, 'Unknown'], ['2026-11-26', 'CBE1', 4701.2, 'Haw-langano'], ['2026-11-26', 'CBE1', 9602.4, 'Room ija'], ['2026-11-26', 'CBE1', 1481.2, 'Ija lunch'],
+             ['2026-11-26', 'CBE1', 1601.2, 'Ija dinner'], ['2026-11-26', 'Cash', 600, 'Snacks'], ['2026-11-26', 'Cash', 375, 'Unknown'],
+             ['2026-11-27', 'CBE1', 1.83, 'Transfer fee'], ['2026-11-27', 'CBE1', 2001.2, 'Ija dinner'],
+             ['2026-11-28', 'CBE1', 200, 'Negele-sha'], ['2026-11-28', 'Cash', 200, 'Bulbula-negele'], ['2026-11-28', 'CBE1', 500.61, 'Ija -bulbula'],
+             ['2026-11-29', 'CBE2', 0.83, ''], ['2026-11-30', 'Cash', 155, ''], ['2026-12-02', 'CBE1', 101.22, 'Melbet'], ['2026-12-04', 'CBE1', 1602.43, 'Burger']
+            ].forEach(([date, an, amt, note]) => {
+                const id = acc(an);
+                if (W.exp.some(x => x.date === date && x.acct === id && near(x.amt, amt) && String(x.note || '') === note)) return;
+                W.exp.push({ id: uid(), date, acct: id, cur: 'ETB', amt, note });
+            });
+            /* Income: date, account, amount, note */
+            [['2026-12-02', 'CBE1', 2000, 'Dads'], ['2026-11-25', 'Cash', 3000, 'Dads']].forEach(([date, an, amt, note]) => {
+                const id = acc(an);
+                if (W.inc.some(x => x.date === date && x.acct === id && near(x.amt, amt))) return;
+                W.inc.push({ id: uid(), date, acct: id, cur: 'ETB', amt, note, src: 'Other' });
+            });
+            /* Debt: date, from, account, amount, fee %, daily %, due, paid */
+            [['2026-11-28', 'Chuchu', 'CBE1', 1000, 0, 0, '', 0], ['2026-11-27', 'Telebirr', 'Telebirr', 965.33, 4, 1, '2026-12-26', 0], ['2026-11-28', 'Sami', 'CBE1', 300, 0, 0, '', 1]].forEach(([date, from, an, amt, fac, dly, due, paid]) => {
+                const id = acc(an);
+                if (W.debt.some(x => x.date === date && x.from === from && x.acct === id && near(x.amt, amt))) return;
+                W.debt.push({ id: uid(), date, from, how: 'Bank transfer', acct: id, cur: 'ETB', amt, note: '', paid, fac, dly, pen: 0, due });
+            });
+            /* The 31 Oct Telebirr debt of 865 shows as paid in the Debt list */
+            W.debt.forEach(x => { if (x.date === '2026-10-31' && x.from === 'Telebirr' && near(x.amt, 865)) x.paid = 1; });
+            /* Bank to bank transfers */
+            [['2026-11-28', 'CBE1', 'Telebirr', 192], ['2026-11-28', 'CBE1', 'Cash', 300], ['2026-11-28', 'Telebirr', 'CBE1', 957], ['2026-11-28', 'Cash', 'CBE1', 700]].forEach(([date, f, t, amt]) => {
                 const from = acc(f), to = acc(t);
                 if (!W.tr.some(x => x.date === date && x.from === from && x.to === to && x.amt === amt)) W.tr.push({ id: uid(), date, from, to, cur: 'ETB', amt, gcur: 'ETB', got: amt, note: '' });
             });
@@ -9778,5 +9806,6 @@ try{apply()}catch(e){}
     } catch (_) { }
 })();
 </script>
+</body></html>
 </body></html>
 </body></html>
