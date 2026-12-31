@@ -26,7 +26,7 @@
 .gl-stamp{width:88px;height:32px;flex:none}
 .gl-ab{display:flex}
 .gl-e{color:var(--dim);text-align:center;padding:14px 0;margin:0}
-</style><style id="navstill">html.kbd #db-tools,html.kbd #db-goals,html.kbd #db-drive-main{visibility:hidden!important;pointer-events:none!important}#views{visibility:visible!important;opacity:1!important}html{overscroll-behavior:none}</style></head><body>
+</style><style id="navstill">html.kbd #views,html.kbd #views *,html.kbd #nv,html.kbd #nv *,html.kbd #nvb,html.kbd #nvh,html.kbd #dbAnchor,html.kbd #dbAnchor *,html.kbd #db-tools,html.kbd #db-goals,html.kbd #db-drive-main{visibility:hidden!important;pointer-events:none!important}html{overscroll-behavior:none}</style></head><body>
 <!doctype html><html><head><meta charset=utf8><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap" rel="stylesheet"><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.day{position:relative}
 .doff-sw{position:absolute;top:2px;right:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px;font:600 12px Manrope,sans-serif;color:var(--dim);cursor:pointer;z-index:2}
 .doff-sw i{width:38px;height:22px;border-radius:12px;background:rgba(120,110,95,.35);position:relative;transition:.2s}
@@ -580,7 +580,7 @@ input,select,textarea{font-size:16px}
 /* Wallet tables */
 :root{--pos:#6EE7A8;--neg:#FF7A7A}
 .wwrap{overflow-x:auto}
-.wtab{width:100%;border-collapse:collapse;font-size:13.5px}
+.wtab{width:100%;border-collapse:collapse;font-size:13.5px}.wtab.wfit{table-layout:fixed;width:100%;font-size:12.5px}.wtab.wfit th,.wtab.wfit td{padding-left:2px!important;padding-right:2px!important;white-space:normal!important;overflow-wrap:anywhere;min-width:0!important}.wtab.wfit th{font-size:10px;letter-spacing:0}.wtab.wfit small{white-space:normal!important}.wtab.wfit th:nth-child(1){width:78px}.wtab.wfit th:nth-child(3){width:88px}.wtab.wfit th:nth-child(4){width:24px}.wtab.wfit td:nth-child(1){font-size:12px}.wtab.wfit .ib{padding:4px 2px!important}
 .wtab th{color:var(--dim);font-weight:500;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 .wtab td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;font-variant-numeric:tabular-nums}
 .wtab .l{text-align:left;padding-left:2px}
@@ -6857,7 +6857,7 @@ function debtCalc(r) {
 const wDisp = () => wal().disp;
 /* A balance never shows as a negative number: when expenses are more than the money, it says "You have less". */
 const wBal = (v, c) => v < 0 ? `<span class="wless">You have less</span><small>short by ${wc(-v, c)}</small>` : wc(v, c);
-const wTable = (head, rows, foot) => `<div class="wwrap"><table class="wtab"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody><tfoot><tr>${foot}</tr></tfoot></table></div>`;
+const wTable = (head, rows, foot) => `<div class="wwrap"><table class="wtab${/>\s*Date\s*</.test(head) ? ' wfit' : ''}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody><tfoot><tr>${foot}</tr></tfoot></table></div>`;
 function wAcctTable(W) {
     if (!W.accts.length) return dd('w-accts', 'Your accounts', '<div class="empty">No accounts yet.</div>');
     const d = W.disp, rows = W.accts.map(a => `<tr><td class="l"><b>${esc(a.name)}</b></td><td>${wBal(+a.init || 0, a.cur)}${(() => { const t = acctBal(a).tr; return Math.abs(t) > 1e-9 ? `<small style="display:block;color:#a78bfa">B2B ${t > 0 ? '+' : '−'}${wc(Math.abs(t), a.cur)}</small>` : ''; })()}</td><td class="c"><button class="x" data-x="wad|${esc(a.id)}" aria-label="Remove account">${XCONF === 'wad|' + a.id ? 'Sure?' : '✕'}</button></td></tr>`).join('');
